@@ -288,7 +288,7 @@
     }
     .portrait-img {
       width: 100%; height: 100%; object-fit: contain; object-position: center bottom;
-      padding: 4px 2px 2px; display: block;
+      padding: 2px 0 0; display: block;
       animation: portraitBreathe 5.5s steps(12, end) infinite;
     }
     .passport-info {
@@ -297,15 +297,37 @@
     .passport-name {
       font-size: 27px; line-height: 1.02; word-break: break-word;
     }
+    .passport-meta {
+      font-size: 12.5px; font-weight: 700; color: var(--muted);
+    }
+    .passport-traits {
+      display: flex; flex-direction: column; gap: 5px; margin-top: 4px;
+    }
+    .trait-row {
+      font-size: 12.5px; line-height: 1.32; display: flex; align-items: flex-start; gap: 5px;
+    }
+    .trait-sign {
+      font-family: var(--font-mono); font-weight: 700; flex-shrink: 0; width: 12px; text-align: center;
+    }
+    .trait-plus .trait-sign { color: var(--accent); }
+    .trait-minus .trait-sign { color: var(--accent-2); }
+
+    .backstory-box {
+      background: var(--bg); border: 1.2px solid var(--border-soft);
+      border-radius: 12px; padding: 10px 12px;
+    }
     .passport-bio {
-      font-size: 13.5px; line-height: 1.42; color: var(--text);
+      font-size: 13.5px; line-height: 1.44; color: var(--text);
+    }
+    .role-brief {
+      display: flex; flex-direction: column; gap: 5px; font-size: 13px; line-height: 1.38;
     }
 
     @media (max-width: 360px) {
       .passport-body { grid-template-columns: 106px 1fr; gap: 10px; }
       .portrait-stage { width: 106px; height: 134px; }
       .passport-name { font-size: 24px; }
-      .passport-bio { font-size: 13px; }
+      .trait-row { font-size: 12px; }
     }
 
     @keyframes portraitBreathe {
@@ -560,14 +582,20 @@
 
               <div class="passport-info">
                 <h2 id="dossier-char-name" class="passport-name">Имя персонажа</h2>
-                <div id="dossier-char-bio" class="passport-bio"></div>
+                <div id="dossier-char-meta" class="passport-meta"></div>
+                <div id="dossier-char-traits" class="passport-traits"></div>
               </div>
             </div>
 
-            <div id="dossier-role-desc" class="card-soft" style="font-size:13px;"></div>
+            <div id="dossier-backstory-wrap" class="backstory-box">
+              <div class="kicker" style="margin-bottom:4px;">🌬️ Каким ветром (до катастрофы)</div>
+              <div id="dossier-char-bio" class="passport-bio"></div>
+            </div>
+
+            <div id="dossier-role-desc" class="card-soft role-brief"></div>
 
             <details class="neutral-accordion">
-              <summary>📖 Правила и условия победы</summary>
+              <summary>📖 Полные правила роли</summary>
               <div class="accordion-body" id="dossier-role-rules"></div>
             </details>
           </div>
