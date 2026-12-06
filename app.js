@@ -1,5 +1,5 @@
 /* ============================================================================
-   ШЛЮЗ №9: МУЛЬТИВСЕЛЕННАЯ (v5.1) — ЛОГИКА, FIREBASE-КОМНАТЫ И ИИ-ПОРТРЕТЫ
+   ШЛЮЗ №9: МУЛЬТИВСЕЛЕННАЯ (v5.1) — ЛОГИКА, FIREBASE, ЧП-СОБЫТИЯ И ИИ-АРТ
    ============================================================================ */
 
 const firebaseConfig = {
@@ -14,17 +14,13 @@ const firebaseConfig = {
 
 let db = null;
 try {
-  if (window.firebase && !firebase.apps.length) {
-    firebase.initializeApp(firebaseConfig);
-  }
-  if (window.firebase) {
-    db = firebase.database();
-  }
+  if (window.firebase && !firebase.apps.length) firebase.initializeApp(firebaseConfig);
+  if (window.firebase) db = firebase.database();
 } catch (e) {
   console.warn("Firebase init error:", e);
 }
 
-/* ======================== 7 ТЕМ ОФОРМЛЕНИЯ ======================== */
+/* ======================== 7 ТЕМ ======================== */
 const THEMES = [
   { id: "postcard", name: "🕯️ Открытка", sub: "Свеча и лайнер", colors: ["#f6efe2", "#2d5a3c", "#9b2f2f"] },
   { id: "bunker", name: "🛡️ Бункер-9", sub: "Тёмный терминал", colors: ["#0d131a", "#18b58a", "#d94c4c"] },
@@ -35,159 +31,184 @@ const THEMES = [
   { id: "lab", name: "🧪 Лаборатория", sub: "Светлая база", colors: ["#f4f7fb", "#0f766e", "#dc2626"] }
 ];
 
+/* ======================== СПИСОК 12 КАТАСТРОФ ======================== */
+const CATASTROPHES_12 = [
+  "Разгерметизация гондолы дирижабля на высоте 4 км во время ледяного шторма.",
+  "Магнитная буря вывела из строя генератор северного маяка, к скалам идёт грузовой паром.",
+  "Обвал свода подземной станции метро из-за прорыва ледяных грунтовых вод.",
+  "Отказ отопления на полярном ледоколе, зажатом во льдах при −52°C.",
+  "Утечка аммиака на заброшенной высокогорной канатной дороге.",
+  "Лавина засыпала вход в горную обсерваторию накануне Нового года.",
+  "Снегопад и обрыв линий обесточили телеграфную станцию на перевале.",
+  "Аварийная остановка ночного поезда посреди снежной степи с падающим давлением в котле.",
+  "Разлив токсичных реагентов в старой оранжерее под стеклянным куполом.",
+  "Затопление нижних ярусов плавучего дока во время штормового прилива.",
+  "Пожар в кабельной шахте телебашни — лифт и связь отрезаны дымом.",
+  "Сбой герметизации подводной исследовательской станции на глубине 120 метров."
+];
+
+/* ======================== КОЛОДА СОБЫТИЙ 🚨 ЧП ======================== */
+const CHP_EVENTS = [
+  {
+    id: "oxygen",
+    title: "Падение давления в шлюзе!",
+    text: "Из-под прокладки люка вырывается ледяной пар — счёт идёт на секунды.",
+    rule: "Блиц-проверка (10с): каждый должен за 10 секунд назвать, как именно его профессия или предмет остановит утечку.",
+    timerSec: 10
+  },
+  {
+    id: "blackout",
+    title: "Аварийное отключение света!",
+    text: "Лампы погасли, осталась лишь дрожащая свеча. В темноте кто-то явно нервничает.",
+    rule: "Оба игрока прямо сейчас обязаны открыть по 1 закрытой карте на «Столе» (если лимит 4/4 ещё не исчерпан).",
+    timerSec: 5
+  },
+  {
+    id: "interrogation",
+    title: "Сбой связи — протокол «Да / Нет»",
+    text: "Интерком шипит и обрывает длинные фразы.",
+    rule: "Следующие 15 секунд задайте друг другу по 2 резких вопроса — отвечать можно ТОЛЬКО «Да» или «Нет».",
+    timerSec: 15
+  },
+  {
+    id: "scan",
+    title: "Ложное срабатывание сканера!",
+    text: "Датчик у двери запищал красным — система засекла странный предмет или аномалию.",
+    rule: "За 5 секунд каждый указывает на одну открытую карту напарника и требует объяснить, зачем она нужна в этой катастрофе.",
+    timerSec: 5
+  },
+  {
+    id: "freeze",
+    title: "Заслонка примерзает!",
+    text: "Температура в тамбуре резко упала — времени на долгие споры больше нет.",
+    rule: "Блиц-обмен: за 10 секунд сформулируйте одним предложением, почему напарник должен пустить именно вас.",
+    timerSec: 10
+  },
+  {
+    id: "alarm_noise",
+    title: "Сирена перегрузки реактора!",
+    text: "Гул перекрывает мысли — одно неверное слово может выдать самозванца.",
+    rule: "Быстрый тест (3с): назовите 3 слова, которые точно относятся к катастрофе снаружи. Кто замялся — под подозрением!",
+    timerSec: 3
+  },
+  {
+    id: "luggage",
+    title: "Перегруз аварийной капсулы!",
+    text: "Шлюз выдержит не всё снаряжение — лишние вещи придётся бросить.",
+    rule: "Назовите по одному предмету (своему или чужому), который вы точно берёте с собой, и один, который оставите за дверью.",
+    timerSec: 10
+  }
+];
+
 /* ======================== 13 РОЛЕЙ (v5.1) ======================== */
 const ROLES = {
   survivor: {
-    name: "Выживший",
-    emoji: "🏮",
-    side: "ally",
-    sideLabel: "Мирный",
+    name: "Выживший", emoji: "🏮", side: "ally", sideLabel: "Мирный",
     short: "Знает точную катастрофу. Хочет выжить вместе с мирным или не пустить врага.",
     rules: "Побеждает, если впустил мирного (✋+✋) либо выгнал врага (✊). Проигрывает, если выгнал мирного или пустил врага.",
-    prompt: "carrying a warm glowing vintage brass storm lantern and cozy winter satchel",
+    prompt: "holding a warm glowing vintage brass storm lantern",
     fx: ""
   },
   detective: {
-    name: "Детектив",
-    emoji: "🔍",
-    side: "ally",
-    sideLabel: "Мирный",
+    name: "Детектив", emoji: "🔍", side: "ally", sideLabel: "Мирный",
     short: "Знает точную катастрофу и вычисляет скрытую роль напарника.",
     rules: "Побеждает по общим правилам мирных либо если в финале точно назвал роль врага.",
-    prompt: "holding a classic brass magnifying glass up near face and wearing a tiny tweed winter cap",
+    prompt: "holding a classic round brass magnifying glass in hand",
     fx: ""
   },
   journalist: {
-    name: "Журналист",
-    emoji: "📷",
-    side: "ally",
-    sideLabel: "Мирный",
+    name: "Журналист", emoji: "📷", side: "ally", sideLabel: "Мирный",
     short: "Собирает факты и улики. Не боится задавать неудобные вопросы.",
     rules: "Побеждает, если выжил с мирным (✋+✋) или разоблачил врага (✊), открыв минимум 3 карты на столе.",
-    prompt: "wearing a small vintage film camera on a strap around neck and holding a tiny paper notebook and pencil",
+    prompt: "wearing a small vintage film camera on neck strap and holding a tiny notebook",
     fx: ""
   },
   pacifist: {
-    name: "Пацифист",
-    emoji: "🕊️",
-    side: "ally",
-    sideLabel: "Мирный",
+    name: "Пацифист", emoji: "🕊️", side: "ally", sideLabel: "Мирный",
     short: "Всегда за сотрудничество. Имеет список из 6 возможных ролей напарника.",
-    rules: "Побеждает при ✋+✋ с мирным. Если напарник оказался врагом или показал ✊ — Пацифист всё равно может вырвать победу, угадав роль напарника из своего списка 6 ролей.",
-    prompt: "holding a delicate green olive branch with a tiny white paper origami dove perched on hand",
+    rules: "Побеждает при ✋+✋ с мирным. Если напарник оказался врагом или показал ✊ — Пацифист может вырвать победу, угадав роль напарника из списка 6 ролей.",
+    prompt: "holding a delicate green olive twig with a tiny white paper origami dove",
     fx: ""
   },
   concussed: {
-    name: "Контуженный",
-    emoji: "🤕",
-    side: "ally",
-    sideLabel: "Мирный",
+    name: "Контуженный", emoji: "🤕", side: "ally", sideLabel: "Мирный",
     short: "Мирный, но видит 4 варианта катастрофы вместо точной — память сбита.",
     rules: "Должен по разговору понять реальную угрозу и выжить: побеждает при ✋+✋ с мирным или поймав врага жестом ✊.",
-    prompt: "wearing a white gauze bandage wrapped around head with two tiny hand-drawn golden dizzy stars floating above",
+    prompt: "wearing a white head gauze bandage with two tiny drawn golden dizzy stars floating above head",
     fx: ""
   },
   panicker: {
-    name: "Паникёр",
-    emoji: "🔔",
-    side: "neutral",
-    sideLabel: "Особый",
+    name: "Паникёр", emoji: "🔔", side: "neutral", sideLabel: "Особый",
     short: "Ожидает худшего и готов первым ударить по кнопке 🚨 ЧП.",
     rules: "Побеждает, если в финале хотя бы один игрок показал ✊ (шлюз не открылся полностью), кроме случая против Психа.",
-    prompt: "holding a small red vintage hand alarm bell ringing with tiny ink motion lines, startled wide eyes",
+    prompt: "holding a small red vintage hand alarm bell with tiny ink ringing lines",
     fx: ""
   },
   pranker: {
-    name: "Пранкер",
-    emoji: "🃏",
-    side: "neutral",
-    sideLabel: "Трикстер",
+    name: "Пранкер", emoji: "🃏", side: "neutral", sideLabel: "Трикстер",
     short: "Блефует, шутит и провоцирует напарника на неверный шаг.",
     rules: "Побеждает, если его финальный жест отличается от жеста напарника (✋ против ✊ или ✊ против ✋).",
-    prompt: "wearing a whimsical miniature colorful winter jester hat with tiny brass bells",
+    prompt: "wearing a cute miniature colorful winter jester hat with tiny bells",
     fx: ""
   },
   evasive: {
-    name: "Уклончивый",
-    emoji: "🎭",
-    side: "neutral",
-    sideLabel: "Трикстер",
+    name: "Уклончивый", emoji: "🎭", side: "neutral", sideLabel: "Трикстер",
     short: "Уходит от прямых ответов и прячет истинные намерения.",
     rules: "Побеждает, если выжил при ✋+✋ ИЛИ если напарник после финала не смог назвать его роль.",
-    prompt: "holding a delicate vintage masquerade eye mask with tiny drawn ink question marks nearby",
+    prompt: "holding a tiny vintage masquerade eye mask with delicate drawn question marks",
     fx: ""
   },
   android: {
-    name: "Сбойный Андроид",
-    emoji: "🤖",
-    side: "enemy",
-    sideLabel: "Враг",
+    name: "Сбойный Андроид", emoji: "🤖", side: "enemy", sideLabel: "Враг",
     short: "Видит 4 варианта катастрофы и обязан незаметно произнести 5 секретных слов.",
     rules: "Побеждает, если произнёс все 5 секретных слов и напарник показал ✋ (впустил в шлюз). При «Враг врагу волк» выполнение 5/5 слов даёт перевес.",
-    prompt: "one arm is a vintage brass steampunk mechanical prosthetic arm with tiny exposed gears and faint glowing electric sparks",
+    prompt: "one arm is clearly a vintage brass steampunk mechanical prosthetic arm with tiny exposed gears and tiny drawn electric sparks",
     fx: "fx-glitch"
   },
   marauder: {
-    name: "Мародёр",
-    emoji: "💰",
-    side: "enemy",
-    sideLabel: "Враг",
-    short: "Знает точную катастрофу. Цель (v5.1) — 2 раза успешно выманить нужные вещи/решения.",
-    rules: "Побеждает, если совершил 2 успешные попытки выманивания и переиграл напарника (проник внутрь по ✋ или перехватил припасы по ✊).",
-    prompt: "carrying a small tied burlap loot sack with peeking gold coins and winter trinkets",
+    name: "Мародёр", emoji: "💰", side: "enemy", sideLabel: "Враг",
+    short: "Знает точную катастрофу. Цель (v5.1) — 2 раза успешно выманить предмет у напарника.",
+    rules: "Нужно 2 раза предложить напарнику взять/передать предмет и получить согласие. Побеждает, если закрыл 2/2 попытки выманивания и переиграл напарника (проник по ✋ или перехватил по ✊).",
+    prompt: "holding a small tied burlap sack with a few peeking gold coins",
     fx: ""
   },
   saboteur: {
-    name: "Диверсант",
-    emoji: "💣",
-    side: "enemy",
-    sideLabel: "Враг",
+    name: "Диверсант", emoji: "💣", side: "enemy", sideLabel: "Враг",
     short: "Имеет список из 12 катастроф и стремится сорвать спасение.",
     rules: "Побеждает, если в финале заблокировал шлюз (✊) против доверчивого напарника (✋) либо угадал реальную катастрофу из 12 вариантов.",
-    prompt: "discreetly holding a small round dark vintage cartoon bomb with a tiny fizzing sparkler fuse",
+    prompt: "holding a small round dark vintage cartoon bomb with a tiny fizzing sparkler fuse",
     fx: ""
   },
   psych: {
-    name: "Псих",
-    emoji: "👑",
-    side: "enemy",
-    sideLabel: "Враг",
+    name: "Псих", emoji: "👑", side: "enemy", sideLabel: "Враг",
     short: "Хочет, чтобы его выгнали! Срабатывает против ЛЮБОЙ роли, показавшей ✊ (v5.1).",
     rules: "Главное правило v5.1: Псих мгновенно побеждает против ЛЮБОЙ роли (мирной, особой или вражеской), если напарник показал ✊ (Выгнать).",
-    prompt: "wearing a crooked crumpled newspaper crown on head, tangled Christmas fairy lights wrapped around shoulders, mismatched winter boots, slightly crossed mischievous wide eyes and a wild playful grin",
+    prompt: "wearing a crooked crumpled paper crown on head, tangled Christmas string lights around shoulders, mismatched winter boots, slightly crossed mischievous eyes and a goofy grin",
     fx: "fx-tremor"
   },
   infected: {
-    name: "Заражённый",
-    emoji: "🦠",
-    side: "enemy",
-    sideLabel: "Враг",
+    name: "Заражённый", emoji: "🦠", side: "enemy", sideLabel: "Враг",
     short: "Скрывает заражение. Любой ценой должен оказаться внутри бункера.",
     rules: "Побеждает, если напарник показал ✋ (Пустить), независимо от жеста самого Заражённого.",
-    prompt: "surrounded by faint swirling soft watercolor greenish-violet frost spore mist and holding a tiny frosted glass vial",
+    prompt: "surrounded by faint swirling soft greenish watercolor frost mist and holding a tiny glass vial",
     fx: ""
   }
 };
 
-/* ======================== ГОТОВЫЕ СЦЕНАРИИ (v5.1) ======================== */
+/* ======================== СЦЕНАРИИ (v5.1) ======================== */
 const SCENARIOS = {
   sc1: {
     id: "sc1",
     title: "Сценарий 01: Ледяной дирижабль",
-    truthCatastrophe: "Разгерметизация гондолы дирижабля на высоте 4 км во время ледяного шторма — до посадки на хребет 18 минут.",
+    truthCatastrophe: CATASTROPHES_12[0],
     players: {
       boy: {
         role: "android",
         name: "Скелет-слесарь Артур",
         bio: "40 лет • Скелет в свитере с оленями • Слесарь-такелажник. Разбирается в тросах и гидравлике, но в речи проскакивают странные слова.",
-        visualEn: "friendly 40-year-old winter skeleton mechanic in a red Nordic reindeer knit sweater, green elf beanie, and tool belt",
+        visualEn: "friendly skeleton in a red Nordic reindeer knit sweater, green elf hat, and small tool belt",
         situationType: "variants",
-        variants: [
-          "Обвал свода подземной станции метро из-за прорыва грунтовых вод.",
-          "Разгерметизация гондолы дирижабля на высоте 4 км во время ледяного шторма.",
-          "Отказ отопления на полярном ледоколе, зажатом во льдах.",
-          "Утечка аммиака на заброшенной канатной дороге в горах."
-        ],
+        variants: [CATASTROPHES_12[2], CATASTROPHES_12[0], CATASTROPHES_12[3], CATASTROPHES_12[4]],
         secretWords: ["маятник", "фарфор", "компас", "корица", "бархат"],
         cards: [
           { type: "Профессия", title: "Такелажник и специалист по стропам", desc: "Умеет работать с натяжением канатов, сбросом балласта и страховочными обвязками." },
@@ -200,12 +221,10 @@ const SCENARIOS = {
       girl: {
         role: "marauder",
         name: "Лисичка-верхолаз Мира",
-        bio: "26 лет • Рыжая лисичка на двух ногах в тёплом пальто • Монтажник-высотник. Обаятельно выспрашивает чужие вещи и ловко оценивает добычу.",
-        visualEn: "charming 26-year-old anthropomorphic red fox woman wearing a warm beige winter coat, striped knitted scarf, and winter climbing harness",
+        bio: "26 лет • Рыжая лисичка на двух ногах в тёплом пальто • Монтажник-высотник. Обаятельно выспрашивает чужие вещи.",
+        visualEn: "cute anthropomorphic red fox standing on two legs wearing a warm beige winter coat and striped knitted scarf",
         situationType: "exact",
-        exactText: "Разгерметизация гондолы дирижабля на высоте 4 км во время ледяного шторма — до посадки на хребет 18 минут. Нужны прочные крепления, инструмент и герметизация.",
-        lureGoal: 2,
-        lureHints: ["Попытка 1: выманить ценный инструмент или обещание отдать предмет", "Попытка 2: убедить напарника открыть нужную карту или уступить место у груза"],
+        exactText: CATASTROPHES_12[0] + " До посадки на хребет 18 минут — нужны прочные крепления, инструмент и герметизация.",
         cards: [
           { type: "Профессия", title: "Монтажник-высотник и альпинист", desc: "Не боится высоты, ветра и качки, уверенно работает со стальными тросами." },
           { type: "Предмет 1", title: "Моток кевларового шнура (30 м)", desc: "Выдержит вес трёх человек и не обледенеет на морозе." },
@@ -219,15 +238,15 @@ const SCENARIOS = {
   sc2: {
     id: "sc2",
     title: "Сценарий 02: Заснеженный маяк",
-    truthCatastrophe: "Магнитная буря вывела из строя генератор северного маяка, к скалам идёт грузовой паром — свет нужно зажечь за 15 минут.",
+    truthCatastrophe: CATASTROPHES_12[1],
     players: {
       boy: {
         role: "pacifist",
         name: "Пингвин-инженер Борис",
-        bio: "38 лет • Пингвин в вязаной шапке и полосатом шарфе • Электромеханик. Верит в взаимовыручку даже в самую лютую метель.",
-        visualEn: "cozy 38-year-old anthropomorphic penguin engineer wearing a knit winter beanie, striped scarf, and warm wool overalls",
+        bio: "38 лет • Пингвин в вязаной шапке и полосатом шарфе • Электромеханик. Верит во взаимовыручку даже в самую лютую метель.",
+        visualEn: "cozy anthropomorphic penguin standing on two feet wearing a knit winter beanie, striped scarf, and warm wool overalls",
         situationType: "exact",
-        exactText: "Магнитная буря вывела из строя генератор северного маяка, к скалам идёт грузовой паром — свет нужно зажечь за 15 минут.",
+        exactText: CATASTROPHES_12[1] + " Свет нужно зажечь за 15 минут.",
         suspectRoles: ["Выживший", "Контуженный", "Пранкер", "Сбойный Андроид", "Диверсант", "Псих"],
         cards: [
           { type: "Профессия", title: "Инженер-электрик маяков", desc: "Знает схему старых дизель-генераторов и ручного запуска линзы." },
@@ -240,15 +259,10 @@ const SCENARIOS = {
       girl: {
         role: "psych",
         name: "Вампирша-архивариус Эвелина",
-        bio: "112 лет • Юная на вид вампирша в старинном зимнем пальто • Хранительница журналов маяка. Обожает, когда её подозревают и выгоняют на мороз.",
-        visualEn: "cute young-looking female winter vampire in a dark fur-trimmed Victorian winter coat and red scarf",
+        bio: "112 лет • Юная на вид вампирша в старинном зимнем пальто • Хранительница журналов маяка. Обожает, когда её выгоняют на мороз.",
+        visualEn: "cute little storybook female vampire in a dark fur-trimmed Victorian winter coat and red scarf",
         situationType: "variants",
-        variants: [
-          "Магнитная буря вывела из строя генератор северного маяка, к скалам идёт паром.",
-          "Лавина засыпала вход в горную обсерваторию накануне Нового года.",
-          "Снегопад обесточил телеграфную станцию на перевале.",
-          "Прорыв трубы кипятка в подвале старого театра."
-        ],
+        variants: [CATASTROPHES_12[1], CATASTROPHES_12[5], CATASTROPHES_12[6], CATASTROPHES_12[7]],
         psychHint: "Твоя цель — спровоцировать напарника нажать ✊ (Выгнать). Тонко нагоняй жути, путайся в деталях, но не признавайся в роли прямо!",
         cards: [
           { type: "Профессия", title: "Архивариус и картограф", desc: "Знает все потайные ходы башни и расписание судов." },
@@ -262,11 +276,12 @@ const SCENARIOS = {
   }
 };
 
-/* ======================== СОСТОЯНИЕ ПРИЛОЖЕНИЯ ======================== */
+/* ======================== СОСТОЯНИЕ ======================== */
+const savedKey = localStorage.getItem("sh9_gkey") || "";
 const state = {
-  mode: null, // 'online' | 'demo'
+  mode: null,
   roomCode: null,
-  mySlot: "boy", // 'boy' | 'girl'
+  mySlot: "boy",
   createSlot: "boy",
   joinSlot: "girl",
   activeTab: "dossier",
@@ -275,19 +290,16 @@ const state = {
   localDraftGesture: null,
   soundOn: true,
   lastBeepSec: -1,
-  curtainOpen: false,
   timerRaf: null,
   settings: {
-    engine: localStorage.getItem("sh9_engine") || "pollinations",
-    geminiKey: localStorage.getItem("sh9_gkey") || ""
+    engine: localStorage.getItem("sh9_engine") || (savedKey ? "gemini" : "pollinations"),
+    geminiKey: savedKey
   },
-  // Локальные отметки (варианты, секретные слова, мародёр, заметки)
   localNotes: JSON.parse(localStorage.getItem("sh9_notes") || "{}")
 };
 
 const $ = (id) => document.getElementById(id);
 
-/* ======================== ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ ======================== */
 let toastTimer = null;
 function showToast(msg) {
   const el = $("toast");
@@ -298,29 +310,22 @@ function showToast(msg) {
 }
 
 function saveLocalNotes() {
-  try {
-    localStorage.setItem("sh9_notes", JSON.stringify(state.localNotes));
-  } catch (e) {}
-}
-
-function getPlayerNoteKey() {
-  return `${state.roomCode || "demo"}_${state.mySlot}`;
+  try { localStorage.setItem("sh9_notes", JSON.stringify(state.localNotes)); } catch (e) {}
 }
 
 function getMyNotes() {
-  const k = getPlayerNoteKey();
+  const k = `${state.roomCode || "demo"}_${state.mySlot}`;
   if (!state.localNotes[k]) {
-    state.localNotes[k] = { variants: {}, words: {}, lures: [false, false], suspects: {}, text: "" };
+    state.localNotes[k] = { variants: {}, baseCats: {}, words: {}, lures: [false, false], suspects: {}, text: "" };
   }
+  if (!state.localNotes[k].baseCats) state.localNotes[k].baseCats = {};
   return state.localNotes[k];
 }
 
 function escapeHtml(str) {
   return String(str || "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
 
 function makeRoomCode() {
@@ -332,7 +337,7 @@ function createInitialRoomPayload(scenario) {
     createdAt: Date.now(),
     scenario: scenario,
     round: 1,
-    chp: false,
+    chpEvent: { active: false, id: null, title: "", text: "", rule: "", timerSec: 10 },
     timer: { duration: 15, running: false, endAt: 0, pausedLeft: 15 },
     cards: {
       boy: scenario.players.boy.cards.map(() => false),
@@ -351,7 +356,6 @@ function createInitialRoomPayload(scenario) {
 
 /* ======================== СНЕЖИНКИ И ТЕМЫ ======================== */
 function initSnow() {
-  const layer = $("snow-layer");
   const glyphs = ["❄", "✦", "·", "✧", "❄"];
   let html = "";
   for (let i = 0; i < 16; i++) {
@@ -361,7 +365,7 @@ function initSnow() {
     const size = 9 + (i % 4) * 3;
     html += `<span class="snowflake" style="left:${left}%;font-size:${size}px;animation-duration:${dur}s;animation-delay:${delay}s;">${glyphs[i % glyphs.length]}</span>`;
   }
-  layer.innerHTML = html;
+  $("snow-layer").innerHTML = html;
 }
 
 function applyTheme(themeId) {
@@ -375,14 +379,11 @@ function renderThemeModal() {
   const cur = document.body.getAttribute("data-theme") || "postcard";
   $("theme-grid").innerHTML = THEMES.map((t) => `
     <button type="button" class="theme-option ${t.id === cur ? "active" : ""}" data-pick-theme="${t.id}">
-      <div class="swatch-row">
-        ${t.colors.map((c) => `<span class="swatch" style="background:${c};"></span>`).join("")}
-      </div>
+      <div class="swatch-row">${t.colors.map((c) => `<span class="swatch" style="background:${c};"></span>`).join("")}</div>
       <div style="font-weight:800;font-size:13.5px;">${t.name}</div>
       <div style="font-size:11.5px;color:var(--muted);">${t.sub}</div>
     </button>
   `).join("");
-
   $("theme-grid").querySelectorAll("[data-pick-theme]").forEach((btn) => {
     btn.addEventListener("click", () => {
       applyTheme(btn.getAttribute("data-pick-theme"));
@@ -391,7 +392,7 @@ function renderThemeModal() {
   });
 }
 
-/* ======================== ЗВУК (WEB AUDIO) ======================== */
+/* ======================== ЗВУК ======================== */
 let audioCtx = null;
 function playTone(freq, dur = 0.09, vol = 0.12) {
   if (!state.soundOn) return;
@@ -414,14 +415,11 @@ function playTone(freq, dur = 0.09, vol = 0.12) {
   } catch (e) {}
 }
 
-/* ======================== ПЛАВНЫЙ ТАЙМЕР БЕЗ МЕРЦАНИЯ ======================== */
+/* ======================== ТАЙМЕР БЕЗ МЕРЦАНИЯ ======================== */
 function getTimerLeftSec() {
   const t = state.roomData?.timer;
   if (!t) return 0;
-  if (t.running) {
-    return Math.max(0, (t.endAt - Date.now()) / 1000);
-  }
-  return Math.max(0, Number(t.pausedLeft || 0));
+  return t.running ? Math.max(0, (t.endAt - Date.now()) / 1000) : Math.max(0, Number(t.pausedLeft || 0));
 }
 
 function startTimerLoop() {
@@ -437,7 +435,6 @@ function startTimerLoop() {
       const dur = Math.max(1, Number(t.duration || 15));
       const left = getTimerLeftSec();
       const text = left.toFixed(1) + "с";
-
       if (elDigits.textContent !== text) elDigits.textContent = text;
       if (elCurtain.textContent !== text) elCurtain.textContent = text;
 
@@ -451,7 +448,6 @@ function startTimerLoop() {
       const icon = t.running && left > 0 ? "⏸" : "▶";
       if (elToggle.textContent !== icon) elToggle.textContent = icon;
 
-      // Звуковые сигналы на последних 3 секундах
       if (t.running) {
         const ceilSec = Math.ceil(left);
         if (ceilSec <= 3 && ceilSec >= 1 && ceilSec !== state.lastBeepSec) {
@@ -479,12 +475,9 @@ function updateRoomField(path, value) {
   if (state.mode === "online" && state.roomRef) {
     state.roomRef.child(path).set(value).catch((e) => showToast("Ошибка сети: " + e.message));
   } else {
-    // Локальное обновление по пути вида "cards/boy/0"
     const parts = path.split("/");
     let obj = state.roomData;
-    for (let i = 0; i < parts.length - 1; i++) {
-      obj = obj[parts[i]];
-    }
+    for (let i = 0; i < parts.length - 1; i++) obj = obj[parts[i]];
     obj[parts[parts.length - 1]] = value;
     renderGame();
   }
@@ -492,12 +485,7 @@ function updateRoomField(path, value) {
 
 function setTimerPreset(sec) {
   state.lastBeepSec = -1;
-  updateRoomField("timer", {
-    duration: sec,
-    running: true,
-    endAt: Date.now() + sec * 1000,
-    pausedLeft: sec
-  });
+  updateRoomField("timer", { duration: sec, running: true, endAt: Date.now() + sec * 1000, pausedLeft: sec });
   playTone(520, 0.06, 0.09);
 }
 
@@ -506,71 +494,68 @@ function toggleTimer() {
   if (!t) return;
   const left = getTimerLeftSec();
   if (t.running && left > 0) {
-    updateRoomField("timer", {
-      duration: t.duration,
-      running: false,
-      endAt: 0,
-      pausedLeft: Number(left.toFixed(2))
-    });
+    updateRoomField("timer", { duration: t.duration, running: false, endAt: 0, pausedLeft: Number(left.toFixed(2)) });
   } else {
     const startFrom = left > 0.05 ? left : t.duration;
     state.lastBeepSec = -1;
-    updateRoomField("timer", {
-      duration: t.duration,
-      running: true,
-      endAt: Date.now() + startFrom * 1000,
-      pausedLeft: startFrom
-    });
+    updateRoomField("timer", { duration: t.duration, running: true, endAt: Date.now() + startFrom * 1000, pausedLeft: startFrom });
   }
 }
 
 function resetTimer() {
   const dur = state.roomData?.timer?.duration || 15;
   state.lastBeepSec = -1;
-  updateRoomField("timer", {
-    duration: dur,
-    running: false,
-    endAt: 0,
-    pausedLeft: dur
-  });
+  updateRoomField("timer", { duration: dur, running: false, endAt: 0, pausedLeft: dur });
 }
 
-/* ======================== ИИ-ГЕНЕРАТОР ПОРТРЕТОВ ======================== */
+/* ======================== ЧП-СОБЫТИЯ (В ВКЛАДКЕ ШЛЮЗ) ======================== */
+function triggerChpEvent() {
+  const curId = state.roomData?.chpEvent?.id;
+  const pool = CHP_EVENTS.filter((e) => e.id !== curId);
+  const picked = pool[Math.floor(Math.random() * pool.length)] || CHP_EVENTS[0];
+  updateRoomField("chpEvent", { active: true, ...picked, triggeredAt: Date.now() });
+  playTone(240, 0.22, 0.16);
+  setTimeout(() => playTone(190, 0.25, 0.16), 240);
+}
+
+function clearChpEvent() {
+  updateRoomField("chpEvent", { active: false, id: null, title: "", text: "", rule: "", timerSec: 10 });
+  showToast("Тревога ЧП снята");
+}
+
+/* ======================== ИИ-ПОРТРЕТЫ (ТОЧНЫЙ СТИЛЬ ОТКРЫТКИ) ======================== */
 function buildPortraitPrompt(bioText, roleKey) {
   const role = ROLES[roleKey] || ROLES.survivor;
   return [
-    "cozy hand-painted winter Christmas storybook watercolor illustration on warm textured cream paper,",
-    "fine black ink liner outlines with gentle hand-drawn imperfections, soft rosy cheeks, muted festive winter color palette,",
-    "single solo full-body character centered, facing forward:",
+    "Flat 2D vintage European children's storybook watercolor illustration on warm cream textured paper,",
+    "delicate hand-drawn thin black ink fineliner outlines with gentle imperfections,",
+    "simple tiny black dot eyes, soft rosy round cheeks, cozy muted Christmas winter palette (forest green, brick red, warm ochre, cream),",
+    "single solo full-body character standing centered facing forward on plain cream paper background:",
     bioText + ",",
     role.prompt + ",",
-    "tiny delicate drawn snowflakes and stars around, clean cream paper background, no text, no letters, no watermark"
+    "tiny minimalist hand-drawn snowflakes and stars floating nearby.",
+    "Strictly traditional flat hand-painted book illustration. NOT anime, NOT 3D render, NOT realistic portrait, NO text, NO watermark, NO frames."
   ].join(" ");
 }
 
-function getCacheKey(prompt, seed) {
-  return "sh9_img_" + btoa(unescape(encodeURIComponent(prompt.slice(0, 80) + "_" + seed))).slice(0, 28);
+function clearImageCache() {
+  Object.keys(localStorage).filter((k) => k.startsWith("sh9_img_")).forEach((k) => localStorage.removeItem(k));
 }
 
-async function generatePortraitImage(prompt, seed, imgEl, loaderEl, loaderTextEl) {
-  imgEl.classList.add("hidden");
-  loaderEl.classList.remove("hidden");
-  if (loaderTextEl) loaderTextEl.textContent = "Художник выводит контур лайнером при свече…";
+function getCacheKey(engine, prompt, seed) {
+  return "sh9_img_" + engine + "_" + btoa(unescape(encodeURIComponent(prompt.slice(0, 60) + "_" + seed))).slice(0, 26);
+}
 
-  const cacheKey = getCacheKey(prompt, seed);
-  const cached = localStorage.getItem(cacheKey);
-  if (cached) {
-    imgEl.src = cached;
-    imgEl.classList.remove("hidden");
-    loaderEl.classList.add("hidden");
-    return;
-  }
-
-  // Вариант 1: Gemini API (если выбран и задан ключ)
-  if (state.settings.engine === "gemini" && state.settings.geminiKey.trim()) {
+async function callGeminiImageApi(apiKey, prompt) {
+  const models = [
+    "gemini-2.5-flash-image",
+    "gemini-2.0-flash-preview-image-generation",
+    "gemini-2.0-flash-exp-image-generation"
+  ];
+  let lastErr = "Неизвестная ошибка";
+  for (const model of models) {
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
     try {
-      const apiKey = state.settings.geminiKey.trim();
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-exp-image-generation:generateContent?key=${encodeURIComponent(apiKey)}`;
       const res = await fetch(url, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -579,38 +564,74 @@ async function generatePortraitImage(prompt, seed, imgEl, loaderEl, loaderTextEl
           generationConfig: { responseModalities: ["IMAGE", "TEXT"] }
         })
       });
-      if (!res.ok) throw new Error("Gemini HTTP " + res.status);
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        lastErr = data?.error?.message || `HTTP ${res.status}`;
+        continue;
+      }
       const parts = data?.candidates?.[0]?.content?.parts || [];
       const imgPart = parts.find((p) => p.inlineData && p.inlineData.data);
-      if (!imgPart) throw new Error("Нет изображения в ответе Gemini");
+      if (imgPart) {
+        return `data:${imgPart.inlineData.mimeType || "image/png"};base64,${imgPart.inlineData.data}`;
+      }
+      lastErr = "Модель вернула текст без картинки";
+    } catch (e) {
+      lastErr = e.message || "Сбой сети (проверь VPN)";
+    }
+  }
+  throw new Error(lastErr);
+}
 
-      const dataUrl = `data:${imgPart.inlineData.mimeType || "image/png"};base64,${imgPart.inlineData.data}`;
+async function generatePortraitImage(prompt, seed, imgEl, loaderEl, loaderTextEl) {
+  imgEl.classList.add("hidden");
+  loaderEl.classList.remove("hidden");
+
+  const engine = state.settings.engine;
+  const cacheKey = getCacheKey(engine, prompt, seed);
+  const cached = localStorage.getItem(cacheKey);
+  if (cached) {
+    imgEl.src = cached;
+    imgEl.classList.remove("hidden");
+    loaderEl.classList.add("hidden");
+    return;
+  }
+
+  if (engine === "gemini") {
+    const apiKey = state.settings.geminiKey.trim();
+    if (!apiKey) {
+      if (loaderTextEl) {
+        loaderTextEl.innerHTML = `Вставь бесплатный ключ Gemini в <b>⚙️ ИИ</b> (в лобби), чтобы рисовать 1-в-1 как в превью!`;
+      }
+      return;
+    }
+    if (loaderTextEl) loaderTextEl.textContent = "Gemini рисует акварельную открытку лайнером…";
+    try {
+      const dataUrl = await callGeminiImageApi(apiKey, prompt);
       imgEl.src = dataUrl;
       imgEl.classList.remove("hidden");
       loaderEl.classList.add("hidden");
       try { localStorage.setItem(cacheKey, dataUrl); } catch (e) {}
-      return;
     } catch (err) {
-      console.warn("Gemini fallback to Flux:", err);
-      if (loaderTextEl) loaderTextEl.textContent = "Переключаемся на запасной движок Flux…";
+      if (loaderTextEl) {
+        loaderTextEl.innerHTML = `Не вышло нарисовать через Gemini:<br/><small>${escapeHtml(err.message)}</small><br/><small>Проверь ключ в ⚙️ ИИ или VPN.</small>`;
+      }
     }
+    return;
   }
 
-  // Вариант 2: Бесплатный Pollinations / Flux (без ключей)
+  // Запасной бесплатный Pollinations (без кэша, чтобы не запомнить пчёлку с лимитом)
+  if (loaderTextEl) {
+    loaderTextEl.innerHTML = `Рисуем через бесплатный Flux…<br/><small>Для стиля 1-в-1 как в превью и без лимита 45с вставь ключ Gemini в ⚙️ ИИ.</small>`;
+  }
   const fluxUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?width=768&height=576&nologo=true&model=flux&seed=${seed}`;
   const preload = new Image();
-  preload.crossOrigin = "anonymous";
   preload.onload = () => {
     imgEl.src = fluxUrl;
     imgEl.classList.remove("hidden");
     loaderEl.classList.add("hidden");
-    try { localStorage.setItem(cacheKey, fluxUrl); } catch (e) {}
   };
   preload.onerror = () => {
-    if (loaderTextEl) {
-      loaderTextEl.textContent = "Не удалось загрузить арт (проверь сеть или нажми «Перерисовать»).";
-    }
+    if (loaderTextEl) loaderTextEl.textContent = "Сервер Flux не ответил. Нажми «Перерисовать» через 45с или подключи Gemini в ⚙️ ИИ.";
   };
   preload.src = fluxUrl;
 }
@@ -620,14 +641,13 @@ function syncDossierPortrait(force = false) {
   const player = state.roomData?.scenario?.players?.[state.mySlot];
   if (!player) return;
   const seed = state.roomData?.portraits?.[state.mySlot]?.seed || 101;
-  const sig = `${state.roomCode}_${state.mySlot}_${player.role}_${seed}`;
+  const sig = `${state.roomCode}_${state.mySlot}_${player.role}_${seed}_${state.settings.engine}`;
   if (!force && sig === lastPortraitSig) return;
   lastPortraitSig = sig;
 
   const role = ROLES[player.role] || ROLES.survivor;
-  const stage = $("portrait-stage");
-  stage.className = "portrait-stage" + (role.fx ? " " + role.fx : "");
-  $("portrait-caption").textContent = `${player.name}`;
+  $("portrait-stage").className = "portrait-stage" + (role.fx ? " " + role.fx : "");
+  $("portrait-caption").textContent = player.name;
 
   const prompt = buildPortraitPrompt(player.visualEn || player.bio, player.role);
   generatePortraitImage(prompt, seed, $("portrait-img"), $("portrait-loader"), $("portrait-loader-text"));
@@ -642,20 +662,43 @@ function renderGame() {
   const me = data.scenario.players[mySlot];
   const partner = data.scenario.players[partnerSlot];
   const myRole = ROLES[me.role] || ROLES.survivor;
+  const notes = getMyNotes();
 
-  // Шапка и ЧП
   $("badge-room-code").textContent = state.mode === "online" ? `#${state.roomCode}` : "ДЕМО";
-  $("badge-round").textContent = `Раунд ${data.round || 1}`;
+  $("badge-round").textContent = `Р${data.round || 1}`;
   $("curtain-phase").textContent = `Раунд ${data.round || 1} • Шлюз №9`;
 
-  document.body.classList.toggle("chp-active", !!data.chp);
-  $("btn-chp").classList.toggle("active", !!data.chp);
+  const chp = data.chpEvent || { active: false };
+  document.body.classList.toggle("chp-active", !!chp.active);
+
+  // Синхронный баннер активного ЧП (виден на любой вкладке)
+  const banner = $("chp-banner");
+  if (chp.active) {
+    banner.classList.remove("hidden");
+    banner.innerHTML = `
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;">
+        <span class="kicker" style="color:var(--danger);">🚨 ЧРЕЗВЫЧАЙНОЕ ПРОИСШЕСТВИЕ</span>
+        <button class="btn btn-sm btn-ghost" id="banner-clear-chp">✅ Снять</button>
+      </div>
+      <div style="font-weight:800;font-size:16px;color:var(--danger);">${escapeHtml(chp.title)}</div>
+      <div style="font-size:13.5px;margin:3px 0 6px;">${escapeHtml(chp.text)}</div>
+      <div class="card-soft" style="font-size:13px;"><b>Условие ЧП:</b> ${escapeHtml(chp.rule)}</div>
+      <div style="display:flex;gap:8px;margin-top:8px;">
+        <button class="btn btn-sm btn-danger" id="banner-chp-timer">⏱️ Старт ${chp.timerSec || 10}с</button>
+        <button class="btn btn-sm" id="banner-chp-next">🎲 Другое ЧП</button>
+      </div>
+    `;
+    $("banner-clear-chp").addEventListener("click", clearChpEvent);
+    $("banner-chp-timer").addEventListener("click", () => setTimerPreset(chp.timerSec || 10));
+    $("banner-chp-next").addEventListener("click", triggerChpEvent);
+  } else {
+    banner.classList.add("hidden");
+  }
 
   document.querySelectorAll(".t-preset").forEach((b) => {
     b.classList.toggle("active", Number(b.dataset.sec) === Number(data.timer?.duration));
   });
 
-  // Демо-панель
   const isDemo = state.mode === "demo";
   $("demo-bar").classList.toggle("hidden", !isDemo);
   if (isDemo) {
@@ -663,31 +706,28 @@ function renderGame() {
     $("demo-btn-girl").classList.toggle("btn-primary", mySlot === "girl");
   }
 
-  // ---- ВКЛАДКА 1: ДОСЬЕ ----
+  // ---- ДОСЬЕ ----
   $("dossier-role-badge").textContent = `${myRole.emoji} ${myRole.name}`;
   $("dossier-char-name").textContent = me.name;
   $("dossier-char-bio").textContent = me.bio;
   $("dossier-role-desc").textContent = myRole.short;
-  $("dossier-role-rules").innerHTML = `
-    <div><b>Сторона:</b> ${myRole.sideLabel}</div>
-    <div style="margin-top:6px;">${escapeHtml(myRole.rules)}</div>
-  `;
+  $("dossier-role-rules").innerHTML = `<div><b>Сторона:</b> ${myRole.sideLabel}</div><div style="margin-top:6px;">${escapeHtml(myRole.rules)}</div>`;
 
   syncDossierPortrait(false);
 
-  // Обстановка снаружи (одинаковый заголовок для всех ролей!)
-  const notes = getMyNotes();
-  if (me.situationType === "variants" && Array.isArray(me.variants)) {
+  // Катастрофа (для Диверсанта — 12 вариантов, для Андроида/Контуженного — 4 варианта, для остальных — точная)
+  const listVariants = me.role === "saboteur"
+    ? (Array.isArray(me.variants) && me.variants.length ? me.variants : CATASTROPHES_12)
+    : (me.situationType === "variants" && Array.isArray(me.variants) ? me.variants : null);
+
+  if (listVariants) {
     $("dossier-situation-body").innerHTML = `
       <div style="font-size:12px;color:var(--muted);margin-bottom:4px;">Нажимай на вариант, чтобы отметить: ❌ / ⭐</div>
-      ${me.variants.map((v, idx) => {
-        const mark = notes.variants[idx] || 0; // 0 none, 1 no, 2 star
+      ${listVariants.map((v, idx) => {
+        const mark = notes.variants[idx] || 0;
         const cls = mark === 1 ? "mark-no" : mark === 2 ? "mark-star" : "";
         const icon = mark === 1 ? "❌" : mark === 2 ? "⭐" : "•";
-        return `<div class="variant-item ${cls}" data-var-idx="${idx}">
-          <span class="variant-mark">${icon}</span>
-          <span>${escapeHtml(v)}</span>
-        </div>`;
+        return `<div class="variant-item ${cls}" data-var-idx="${idx}"><span class="variant-mark">${icon}</span><span>${escapeHtml(v)}</span></div>`;
       }).join("")}
     `;
     $("dossier-situation-body").querySelectorAll("[data-var-idx]").forEach((el) => {
@@ -702,10 +742,10 @@ function renderGame() {
     $("dossier-situation-body").innerHTML = `<div style="font-size:14.5px;font-weight:600;">${escapeHtml(me.exactText || data.scenario.truthCatastrophe)}</div>`;
   }
 
-  // Служебный модуль (всегда есть и свёрнут по умолчанию — не палит роль!)
   renderDossierModule(me, notes);
+  renderBaseCatastrophes(notes);
 
-  // ---- ВКЛАДКА 2: СТОЛ ----
+  // ---- СТОЛ ----
   const myRevealed = (data.cards?.[mySlot] || []).map(Boolean);
   const partnerRevealed = (data.cards?.[partnerSlot] || []).map(Boolean);
   const myOpenedCount = myRevealed.filter(Boolean).length;
@@ -715,7 +755,7 @@ function renderGame() {
   $("partner-cards-count").textContent = `${partnerOpenedCount}/4`;
 
   const partnerCardsHtml = partner.cards
-    .map((c, i) => ({ ...c, idx: i, open: !!partnerRevealed[i] }))
+    .map((c, i) => ({ ...c, open: !!partnerRevealed[i] }))
     .filter((c) => c.open)
     .map((c) => `
       <div class="game-card-item revealed">
@@ -749,10 +789,7 @@ function renderGame() {
     btn.addEventListener("click", () => {
       const idx = Number(btn.dataset.toggleCard);
       const nextVal = !myRevealed[idx];
-      if (nextVal && myOpenedCount >= 4) {
-        showToast("За партию можно открыть максимум 4 карты");
-        return;
-      }
+      if (nextVal && myOpenedCount >= 4) { showToast("За партию можно открыть максимум 4 карты"); return; }
       updateRoomField(`cards/${mySlot}/${idx}`, nextVal);
       if (nextVal) {
         const nextRound = Math.min(4, Math.max(data.round || 1, myOpenedCount + 1));
@@ -761,7 +798,7 @@ function renderGame() {
     });
   });
 
-  // ---- ВКЛАДКА 4: ШЛЮЗ ----
+  // ---- ШЛЮЗ (ЧП + ФИНАЛ) ----
   renderAirlock(data, me, partner, notes);
 }
 
@@ -770,21 +807,15 @@ function renderDossierModule(me, notes) {
   if (me.role === "android" && Array.isArray(me.secretWords)) {
     const done = me.secretWords.filter((_, i) => notes.words[i]).length;
     box.innerHTML = `
-      <div class="section-head">
-        <b>5 секретных слов</b>
-        <span class="kicker">${done}/${me.secretWords.length}</span>
-      </div>
+      <div class="section-head"><b>5 секретных слов</b><span class="kicker">${done}/${me.secretWords.length}</span></div>
       <div style="font-size:12.5px;color:var(--muted);">Отмечай слова по мере того, как произносишь их вслух:</div>
       <div class="chip-grid">
-        ${me.secretWords.map((w, i) => `
-          <button type="button" class="check-chip ${notes.words[i] ? "done" : ""}" data-word-idx="${i}">${escapeHtml(w)}</button>
-        `).join("")}
+        ${me.secretWords.map((w, i) => `<button type="button" class="check-chip ${notes.words[i] ? "done" : ""}" data-word-idx="${i}">${escapeHtml(w)}</button>`).join("")}
       </div>
     `;
     box.querySelectorAll("[data-word-idx]").forEach((b) => {
       b.addEventListener("click", () => {
-        const i = Number(b.dataset.wordIdx);
-        notes.words[i] = !notes.words[i];
+        notes.words[Number(b.dataset.wordIdx)] = !notes.words[Number(b.dataset.wordIdx)];
         saveLocalNotes();
         renderGame();
       });
@@ -792,18 +823,16 @@ function renderDossierModule(me, notes) {
   } else if (me.role === "marauder") {
     const lures = Array.isArray(notes.lures) ? notes.lures : [false, false];
     const done = lures.filter(Boolean).length;
-    const hints = me.lureHints || ["Попытка выманивания 1", "Попытка выманивания 2"];
     box.innerHTML = `
-      <div class="section-head">
-        <b>Выманивание (v5.1)</b>
-        <span class="kicker">${done}/2</span>
-      </div>
-      <div style="display:flex;flex-direction:column;gap:6px;margin-top:6px;">
-        ${hints.map((h, i) => `
-          <button type="button" class="btn btn-sm ${lures[i] ? "btn-primary" : ""}" style="justify-content:flex-start;text-align:left;" data-lure-idx="${i}">
-            ${lures[i] ? "✅" : "⬜"} ${escapeHtml(h)}
-          </button>
-        `).join("")}
+      <div class="section-head"><b>Попытки выманить предмет (v5.1)</b><span class="kicker">${done}/2</span></div>
+      <div style="font-size:12.5px;color:var(--muted);margin-bottom:6px;">Просто предложи напарнику отдать/передать предмет и отметь, если он согласился:</div>
+      <div style="display:flex;flex-direction:column;gap:6px;">
+        <button type="button" class="btn btn-sm ${lures[0] ? "btn-primary" : ""}" style="justify-content:flex-start;" data-lure-idx="0">
+          ${lures[0] ? "✅" : "⬜"} Попытка 1 — выманить предмет
+        </button>
+        <button type="button" class="btn btn-sm ${lures[1] ? "btn-primary" : ""}" style="justify-content:flex-start;" data-lure-idx="1">
+          ${lures[1] ? "✅" : "⬜"} Попытка 2 — выманить предмет
+        </button>
       </div>
     `;
     box.querySelectorAll("[data-lure-idx]").forEach((b) => {
@@ -817,40 +846,75 @@ function renderDossierModule(me, notes) {
   } else if (me.role === "pacifist" && Array.isArray(me.suspectRoles)) {
     box.innerHTML = `
       <div style="font-weight:800;margin-bottom:4px;">Список 6 возможных ролей напарника</div>
-      <div style="font-size:12px;color:var(--muted);margin-bottom:6px;">Тапай, чтобы вычеркнуть или выделить:</div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:6px;">Тапай, чтобы вычеркнуть:</div>
       <div class="chip-grid">
-        ${me.suspectRoles.map((r, i) => `
-          <button type="button" class="check-chip ${notes.suspects[i] ? "done" : ""}" data-susp-idx="${i}">${escapeHtml(r)}</button>
-        `).join("")}
+        ${me.suspectRoles.map((r, i) => `<button type="button" class="check-chip ${notes.suspects[i] ? "done" : ""}" data-susp-idx="${i}">${escapeHtml(r)}</button>`).join("")}
       </div>
     `;
     box.querySelectorAll("[data-susp-idx]").forEach((b) => {
       b.addEventListener("click", () => {
-        const i = Number(b.dataset.suspIdx);
-        notes.suspects[i] = !notes.suspects[i];
+        notes.suspects[Number(b.dataset.suspIdx)] = !notes.suspects[Number(b.dataset.suspIdx)];
         saveLocalNotes();
         renderGame();
       });
     });
   } else {
     box.innerHTML = `
-      <div style="font-size:12.5px;color:var(--muted);margin-bottom:6px;">
-        ${me.psychHint ? escapeHtml(me.psychHint) : "Личные пометки (видны только тебе):"}
-      </div>
+      <div style="font-size:12.5px;color:var(--muted);margin-bottom:6px;">${me.psychHint ? escapeHtml(me.psychHint) : "Личные пометки (видны только тебе):"}</div>
       <textarea id="module-free-note" placeholder="Запиши подозрения или детали…">${escapeHtml(notes.text || "")}</textarea>
     `;
     const ta = $("module-free-note");
-    if (ta) {
-      ta.addEventListener("input", () => {
-        notes.text = ta.value;
-        saveLocalNotes();
-      });
-    }
+    if (ta) ta.addEventListener("input", () => { notes.text = ta.value; saveLocalNotes(); });
   }
 }
 
-/* ======================== ВКЛАДКА 4: ШЛЮЗ И АВТОМАТ ФИНАЛА ======================== */
+function renderBaseCatastrophes(notes) {
+  const listEl = $("base-catastrophes-list");
+  listEl.innerHTML = CATASTROPHES_12.map((c, idx) => {
+    const mark = notes.baseCats[idx] || 0;
+    const cls = mark === 1 ? "mark-no" : mark === 2 ? "mark-star" : "";
+    const icon = mark === 1 ? "❌" : mark === 2 ? "⭐" : `${idx + 1}.`;
+    return `<div class="variant-item ${cls}" data-base-cat="${idx}"><span class="variant-mark">${icon}</span><span>${escapeHtml(c)}</span></div>`;
+  }).join("");
+  listEl.querySelectorAll("[data-base-cat]").forEach((el) => {
+    el.addEventListener("click", () => {
+      const idx = Number(el.dataset.baseCat);
+      notes.baseCats[idx] = ((notes.baseCats[idx] || 0) + 1) % 3;
+      saveLocalNotes();
+      renderBaseCatastrophes(notes);
+    });
+  });
+}
+
 function renderAirlock(data, me, partner, notes) {
+  // Блок 🚨 ЧП внутри 4-й вкладки («Шлюз»)
+  const chp = data.chpEvent || { active: false };
+  const chpBox = $("airlock-chp-box");
+  if (chp.active) {
+    chpBox.innerHTML = `
+      <div class="kicker" style="color:var(--danger);">🚨 Активное ЧП-событие</div>
+      <h2 style="font-size:26px;color:var(--danger);margin-top:2px;">${escapeHtml(chp.title)}</h2>
+      <p style="margin:4px 0 8px;font-size:13.5px;">${escapeHtml(chp.text)}</p>
+      <div class="card-soft" style="font-size:13px;margin-bottom:10px;"><b>Задача:</b> ${escapeHtml(chp.rule)}</div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-danger" style="flex:1;" id="btn-airlock-next-chp">🎲 Следующее ЧП</button>
+        <button class="btn btn-ghost" id="btn-airlock-clear-chp">✅ Снять ЧП</button>
+      </div>
+    `;
+    $("btn-airlock-next-chp").addEventListener("click", triggerChpEvent);
+    $("btn-airlock-clear-chp").addEventListener("click", clearChpEvent);
+  } else {
+    chpBox.innerHTML = `
+      <div class="kicker">Аварийный протокол</div>
+      <h2 style="font-size:26px;margin-top:2px;">🚨 Кнопка ЧП</h2>
+      <p style="margin:4px 0 10px;font-size:13.5px;color:var(--muted);">
+        Запускает внезапное аварийное событие одновременно на обоих телефонах — для встряски и проверки напарника.
+      </p>
+      <button class="btn btn-danger btn-block" id="btn-airlock-start-chp">🚨 Вызвать событие ЧП</button>
+    `;
+    $("btn-airlock-start-chp").addEventListener("click", triggerChpEvent);
+  }
+
   const aBoy = data.airlock?.boy || { locked: false };
   const aGirl = data.airlock?.girl || { locked: false };
   const myLock = data.airlock?.[state.mySlot] || { locked: false };
@@ -867,14 +931,13 @@ function renderAirlock(data, me, partner, notes) {
   $("btn-gesture-open").disabled = !!myLock.locked;
   $("btn-gesture-close").disabled = !!myLock.locked;
 
-  // Спец-подсказка по личному условию роли
   const extraBox = $("airlock-extra-checks");
   if (me.role === "android" && Array.isArray(me.secretWords)) {
     const done = me.secretWords.filter((_, i) => notes.words[i]).length;
-    extraBox.innerHTML = `<div class="card-soft" style="font-size:13px;">🤖 Секретные слова: <b>${done}/${me.secretWords.length}</b> ${done >= me.secretWords.length ? "✅ Условие выполнено!" : "(отметь в «Служебном модуле»)"}</div>`;
+    extraBox.innerHTML = `<div class="card-soft" style="font-size:13px;">🤖 Секретные слова: <b>${done}/${me.secretWords.length}</b> ${done >= me.secretWords.length ? "✅ Выполнено!" : "(отметь в «Служебном модуле»)"}</div>`;
   } else if (me.role === "marauder") {
     const done = (notes.lures || []).filter(Boolean).length;
-    extraBox.innerHTML = `<div class="card-soft" style="font-size:13px;">💰 Успешных выманиваний: <b>${done}/2</b> ${done >= 2 ? "✅ Цель достигнута!" : "(отметь в «Служебном модуле»)"}</div>`;
+    extraBox.innerHTML = `<div class="card-soft" style="font-size:13px;">💰 Выманено предметов: <b>${done}/2</b> ${done >= 2 ? "✅ Цель достигнута!" : "(отметь в «Служебном модуле»)"}</div>`;
   } else {
     extraBox.innerHTML = "";
   }
@@ -888,7 +951,6 @@ function renderAirlock(data, me, partner, notes) {
     lockBtn.disabled = !state.localDraftGesture;
   }
 
-  // Вердикт, когда оба зафиксировали выбор
   const verdictEl = $("airlock-verdict");
   if (bothLocked) {
     verdictEl.classList.remove("hidden");
@@ -897,9 +959,7 @@ function renderAirlock(data, me, partner, notes) {
       <div class="kicker">Итог партии • Протокол «Враг врагу волк»</div>
       <h2 style="font-size:28px;line-height:1.1;">${escapeHtml(res.headline)}</h2>
       <div style="font-size:14px;">${res.detailsHtml}</div>
-      <div class="card-soft" style="font-size:13px;">
-        <b>Реальная катастрофа:</b> ${escapeHtml(data.scenario.truthCatastrophe)}
-      </div>
+      <div class="card-soft" style="font-size:13px;"><b>Реальная катастрофа:</b> ${escapeHtml(data.scenario.truthCatastrophe)}</div>
       <button class="btn btn-sm btn-ghost" id="btn-reset-airlock">↺ Переиграть решение у шлюза</button>
     `;
     $("btn-reset-airlock").addEventListener("click", () => {
@@ -923,52 +983,29 @@ function evaluateVerdict(data) {
   const gA = data.airlock.girl;
 
   function checkPlayerWin(roleKey, roleObj, myA, oppRoleKey, oppRoleObj, oppA) {
-    const myG = myA.gesture; // 'open' | 'close'
-    const oppG = oppA.gesture;
-
-    // 1. Псих (v5.1): побеждает против ЛЮБОЙ роли, показавшей ✊
+    const myG = myA.gesture, oppG = oppA.gesture;
     if (roleKey === "psych") {
-      return {
-        win: oppG === "close",
-        reason: oppG === "close" ? "Напарник показал ✊ — Псих добился своего!" : "Напарник показал ✋ — провокация не сработала."
-      };
+      return { win: oppG === "close", reason: oppG === "close" ? "Напарник показал ✊ — Псих добился своего!" : "Напарник показал ✋ — провокация не сработала." };
     }
-    // Если оппонент — Псих и ты показал ✊, ты проиграл Психу
     if (oppRoleKey === "psych" && myG === "close") {
       return { win: false, reason: "Попался на провокацию Психа, показав ✊." };
     }
-
-    // 2. Враги
     if (roleKey === "android") {
       const ok = oppG === "open" && !!myA.extraOk;
-      return {
-        win: ok,
-        reason: ok ? "Произнёс 5 слов и проник в шлюз (✋)!" : (oppG !== "open" ? "Напарник заблокировал шлюз (✊)." : "Не выполнены все 5 секретных слов.")
-      };
+      return { win: ok, reason: ok ? "Произнёс 5 слов и проник в шлюз (✋)!" : (oppG !== "open" ? "Напарник заблокировал шлюз (✊)." : "Не выполнены все 5 секретных слов.") };
     }
     if (roleKey === "marauder") {
       const ok = !!myA.extraOk && (oppG === "open" || myG === "close");
-      return {
-        win: ok,
-        reason: ok ? "Выманил 2/2 целей и забрал своё!" : "Не успел закрыть 2/2 попытки выманивания."
-      };
+      return { win: ok, reason: ok ? "Выманил 2/2 предметов и забрал своё!" : "Не успел закрыть 2/2 попытки выманивания." };
     }
     if (roleKey === "saboteur") {
       const ok = myG === "close" && oppG === "open";
-      return {
-        win: ok,
-        reason: ok ? "Сорвал спасение (✊ против ✋)!" : "Диверсия не удалась."
-      };
+      return { win: ok, reason: ok ? "Сорвал спасение (✊ против ✋)!" : "Диверсия не удалась." };
     }
     if (roleKey === "infected") {
       const ok = oppG === "open";
-      return {
-        win: ok,
-        reason: ok ? "Попал внутрь бункера — заражение распространилось!" : "Заслонка закрыта (✊), угроза остановлена."
-      };
+      return { win: ok, reason: ok ? "Попал внутрь бункера — заражение распространилось!" : "Заслонка закрыта (✊), угроза остановлена." };
     }
-
-    // 3. Особые / Трикстеры
     if (roleKey === "panicker") {
       const ok = myG === "close" || oppG === "close";
       return { win: ok, reason: ok ? "Шлюз не открылся полностью — паника оправдалась." : "Все мирно открыли шлюз." };
@@ -981,21 +1018,12 @@ function evaluateVerdict(data) {
       const ok = myG === "open" && oppG === "open";
       return { win: ok, reason: ok ? "Удалось проскользнуть без лишних вопросов." : "Шлюз закрыт (если роль не угадана — можно засчитать победу вручную)." };
     }
-
-    // 4. Мирные (Выживший, Детектив, Журналист, Пацифист, Контуженный)
     if (oppRoleObj.side === "enemy") {
       const ok = myG === "close";
-      return {
-        win: ok,
-        reason: ok ? `Вовремя раскусил врага (${oppRoleObj.name}) и закрыл шлюз ✊!` : `Пустил врага (${oppRoleObj.name}) внутрь ✋.`
-      };
-    } else {
-      const ok = myG === "open" && oppG === "open";
-      return {
-        win: ok,
-        reason: ok ? "Оба мирных доверились друг другу (✋+✋) и спаслись!" : "Мирного оставили снаружи — шлюз закрыт зря."
-      };
+      return { win: ok, reason: ok ? `Вовремя раскусил врага (${oppRoleObj.name}) и закрыл шлюз ✊!` : `Пустил врага (${oppRoleObj.name}) внутрь ✋.` };
     }
+    const ok = myG === "open" && oppG === "open";
+    return { win: ok, reason: ok ? "Оба мирных доверились друг другу (✋+✋) и спаслись!" : "Мирного оставили снаружи — шлюз закрыт зря." };
   }
 
   const bRes = checkPlayerWin(bP.role, bR, bA, gP.role, gR, gA);
@@ -1007,33 +1035,25 @@ function evaluateVerdict(data) {
   else if (gRes.win) headline = `🏆 Победила Девушка (${gR.name})!`;
 
   const wolfNote = (bR.side === "enemy" && gR.side === "enemy")
-    ? `<div style="margin-bottom:8px;color:var(--accent-2);font-weight:800;">🐺 Сработало правило «Враг врагу волк»: оба оказались врагами!</div>`
-    : "";
+    ? `<div style="margin-bottom:8px;color:var(--accent-2);font-weight:800;">🐺 Сработало правило «Враг врагу волк»: оба оказались врагами!</div>` : "";
 
   const detailsHtml = `
     ${wolfNote}
-    <div style="margin-bottom:6px;">
-      <b>👦 Парень — ${bR.emoji} ${bR.name} (${bA.gesture === "open" ? "✋" : "✊"}):</b>
-      ${bRes.win ? "✅ Победа." : "❌ Поражение."} ${escapeHtml(bRes.reason)}
-    </div>
-    <div>
-      <b>👧 Девушка — ${gR.emoji} ${gR.name} (${gA.gesture === "open" ? "✋" : "✊"}):</b>
-      ${gRes.win ? "✅ Победа." : "❌ Поражение."} ${escapeHtml(gRes.reason)}
-    </div>
+    <div style="margin-bottom:6px;"><b>👦 Парень — ${bR.emoji} ${bR.name} (${bA.gesture === "open" ? "✋" : "✊"}):</b> ${bRes.win ? "✅ Победа." : "❌ Поражение."} ${escapeHtml(bRes.reason)}</div>
+    <div><b>👧 Девушка — ${gR.emoji} ${gR.name} (${gA.gesture === "open" ? "✋" : "✊"}):</b> ${gRes.win ? "✅ Победа." : "❌ Поражение."} ${escapeHtml(gRes.reason)}</div>
   `;
-
   return { headline, detailsHtml };
 }
 
-/* ======================== ВКЛАДКА 3: БАЗА ПРАВИЛ ======================== */
-function renderBaseTab() {
+/* ======================== БАЗА ПРАВИЛ ======================== */
+function renderBaseStatic() {
   $("base-rules-box").innerHTML = `
     <div class="kicker">Краткая памятка • Шлюз №9 (v5.1)</div>
     <h2 style="font-size:26px;margin:2px 0 6px;">Как проходит партия</h2>
     <ul style="margin:0;padding-left:18px;font-size:13.5px;display:flex;flex-direction:column;gap:5px;">
-      <li><b>4 раунда:</b> открывайте по 1 карте за раунд (максимум 4 из 5), обсуждайте катастрофу и проверяйте напарника вопросами.</li>
-      <li><b>🚨 ЧП:</b> любой игрок может включить тревогу, чтобы резко обострить ситуацию или запустить блиц-таймер.</li>
-      <li><b>👁️ Гермозатвор:</b> накрывает экран непрозрачной сургучной печатью — удобно, если сидите рядом.</li>
+      <li><b>4 раунда:</b> открывайте по 1 карте за раунд (максимум 4 из 5), обсуждайте катастрофу и проверяйте напарника.</li>
+      <li><b>🚨 События ЧП:</b> кнопка на вкладке «Шлюз» синхронно запускает внезапную аварию с быстрой задачей для обоих игроков.</li>
+      <li><b>👁️ Гермозатвор:</b> накрывает экран сургучной печатью — одинаково для всех 13 ролей.</li>
       <li><b>Финал (✋ / ✊):</b> тайный выбор на вкладке «Шлюз». При двух врагах действует <b>«Враг врагу волк»</b>, а <b>Псих</b> побеждает против любой роли, показавшей ✊.</li>
     </ul>
   `;
@@ -1041,15 +1061,14 @@ function renderBaseTab() {
   $("base-roles-list").innerHTML = Object.values(ROLES).map((r) => `
     <div class="card-soft">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
-        <b>${r.emoji} ${r.name}</b>
-        <span class="kicker">${r.sideLabel}</span>
+        <b>${r.emoji} ${r.name}</b><span class="kicker">${r.sideLabel}</span>
       </div>
       <div style="font-size:13px;margin-top:4px;">${escapeHtml(r.rules)}</div>
     </div>
   `).join("");
 }
 
-/* ======================== ПОДКЛЮЧЕНИЕ К КОМНАТЕ / ДЕМО ======================== */
+/* ======================== КОМНАТЫ И ДЕМО ======================== */
 function openGameScreen() {
   $("screen-lobby").classList.add("hidden");
   $("screen-game").classList.remove("hidden");
@@ -1062,10 +1081,7 @@ function openGameScreen() {
 }
 
 function exitToLobby() {
-  if (state.roomRef) {
-    state.roomRef.off();
-    state.roomRef = null;
-  }
+  if (state.roomRef) { state.roomRef.off(); state.roomRef = null; }
   if (state.timerRaf) cancelAnimationFrame(state.timerRaf);
   state.roomData = null;
   state.mode = null;
@@ -1080,9 +1096,7 @@ function getSelectedScenario() {
     const raw = $("input-custom-json").value.trim();
     if (!raw) throw new Error("Вставь JSON партии в текстовое поле");
     const parsed = JSON.parse(raw);
-    if (!parsed?.players?.boy || !parsed?.players?.girl) {
-      throw new Error("В JSON должны быть players.boy и players.girl");
-    }
+    if (!parsed?.players?.boy || !parsed?.players?.girl) throw new Error("В JSON должны быть players.boy и players.girl");
     return parsed;
   }
   return JSON.parse(JSON.stringify(SCENARIOS[val] || SCENARIOS.sc1));
@@ -1095,51 +1109,27 @@ function setLobbyStatus(msg, isErr = false) {
 }
 
 async function createOnlineRoom() {
-  if (!db) {
-    setLobbyStatus("Firebase не загрузился — проверь интернет или используй Демо-режим", true);
-    return;
-  }
+  if (!db) { setLobbyStatus("Firebase не загрузился — проверь интернет", true); return; }
   let scenario;
-  try {
-    scenario = getSelectedScenario();
-  } catch (e) {
-    setLobbyStatus(e.message, true);
-    return;
-  }
-
+  try { scenario = getSelectedScenario(); } catch (e) { setLobbyStatus(e.message, true); return; }
   const code = makeRoomCode();
-  const payload = createInitialRoomPayload(scenario);
   setLobbyStatus("Создаём комнату #" + code + "…");
-
   try {
-    await db.ref("rooms/" + code).set(payload);
+    await db.ref("rooms/" + code).set(createInitialRoomPayload(scenario));
     connectToOnlineRoom(code, state.createSlot);
-  } catch (e) {
-    setLobbyStatus("Ошибка Firebase: " + e.message, true);
-  }
+  } catch (e) { setLobbyStatus("Ошибка Firebase: " + e.message, true); }
 }
 
 async function joinOnlineRoom() {
-  if (!db) {
-    setLobbyStatus("Firebase не загрузился — проверь интернет", true);
-    return;
-  }
+  if (!db) { setLobbyStatus("Firebase не загрузился — проверь интернет", true); return; }
   const code = $("input-room-code").value.replace(/\D/g, "").slice(0, 4);
-  if (code.length !== 4) {
-    setLobbyStatus("Введи ровно 4 цифры кода комнаты", true);
-    return;
-  }
+  if (code.length !== 4) { setLobbyStatus("Введи ровно 4 цифры кода комнаты", true); return; }
   setLobbyStatus("Ищем комнату #" + code + "…");
   try {
     const snap = await db.ref("rooms/" + code).once("value");
-    if (!snap.exists()) {
-      setLobbyStatus("Комната #" + code + " не найдена", true);
-      return;
-    }
+    if (!snap.exists()) { setLobbyStatus("Комната #" + code + " не найдена", true); return; }
     connectToOnlineRoom(code, state.joinSlot);
-  } catch (e) {
-    setLobbyStatus("Ошибка подключения: " + e.message, true);
-  }
+  } catch (e) { setLobbyStatus("Ошибка подключения: " + e.message, true); }
 }
 
 function connectToOnlineRoom(code, slot) {
@@ -1148,7 +1138,6 @@ function connectToOnlineRoom(code, slot) {
   state.roomCode = code;
   state.mySlot = slot;
   state.roomRef = db.ref("rooms/" + code);
-
   let first = true;
   state.roomRef.on("value", (snap) => {
     const val = snap.val();
@@ -1166,11 +1155,7 @@ function connectToOnlineRoom(code, slot) {
 
 function startDemoMode() {
   let scenario;
-  try {
-    scenario = getSelectedScenario();
-  } catch (e) {
-    scenario = JSON.parse(JSON.stringify(SCENARIOS.sc1));
-  }
+  try { scenario = getSelectedScenario(); } catch (e) { scenario = JSON.parse(JSON.stringify(SCENARIOS.sc1)); }
   state.mode = "demo";
   state.roomCode = "demo";
   state.mySlot = state.createSlot;
@@ -1179,34 +1164,22 @@ function startDemoMode() {
   showToast("Тестовый режим на одном экране");
 }
 
-/* ======================== ВКЛАДКИ, МОДАЛКИ И МАСТЕРСКАЯ ======================== */
 function switchTab(tabId) {
   state.activeTab = tabId;
-  ["dossier", "table", "base", "airlock"].forEach((t) => {
-    $("tab-" + t).classList.toggle("hidden", t !== tabId);
-  });
-  document.querySelectorAll(".nav-btn").forEach((b) => {
-    b.classList.toggle("active", b.dataset.tab === tabId);
-  });
+  ["dossier", "table", "base", "airlock"].forEach((t) => $("tab-" + t).classList.toggle("hidden", t !== tabId));
+  document.querySelectorAll(".nav-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === tabId));
 }
 
 function initWorkshop() {
   const presets = [
-    { label: "💀 Скелет-Андроид", bio: "40-year-old winter skeleton mechanic in a red Nordic reindeer sweater", role: "android" },
-    { label: "🦊 Лиса-Мародёр", bio: "26-year-old anthropomorphic red fox woman in a warm beige coat and scarf", role: "marauder" },
-    { label: "🐧 Пингвин-Журналист", bio: "40-year-old anthropomorphic penguin plumber in knit beanie and overalls", role: "journalist" },
-    { label: "🧛 Вампирша-Псих", bio: "cute female winter vampire in a dark fur-trimmed winter coat and scarf", role: "psych" },
-    { label: "👻 Призрак-Детектив", bio: "sweet floating winter ghost wearing a knitted winter beanie and striped scarf", role: "detective" }
+    { label: "💀 Скелет-Андроид", bio: "friendly winter skeleton mechanic in a red Nordic reindeer sweater and green elf hat", role: "android" },
+    { label: "🦊 Лиса-Мародёр", bio: "cute anthropomorphic red fox woman standing on two legs in a warm beige coat and striped scarf", role: "marauder" },
+    { label: "🐧 Пингвин-Журналист", bio: "cozy anthropomorphic penguin plumber in a knitted beanie, striped scarf and overalls", role: "journalist" },
+    { label: "🧛 Вампирша-Псих", bio: "cute little winter female vampire in a dark fur-trimmed winter coat and red scarf", role: "psych" },
+    { label: "👻 Призрак-Детектив", bio: "sweet floating little winter ghost wearing a knitted winter beanie and striped scarf", role: "detective" }
   ];
-
-  $("ws-role").innerHTML = Object.entries(ROLES)
-    .map(([k, r]) => `<option value="${k}">${r.emoji} ${r.name}</option>`)
-    .join("");
-
-  $("workshop-presets").innerHTML = presets
-    .map((p, i) => `<button type="button" class="check-chip" data-ws-preset="${i}">${p.label}</button>`)
-    .join("");
-
+  $("ws-role").innerHTML = Object.entries(ROLES).map(([k, r]) => `<option value="${k}">${r.emoji} ${r.name}</option>`).join("");
+  $("workshop-presets").innerHTML = presets.map((p, i) => `<button type="button" class="check-chip" data-ws-preset="${i}">${p.label}</button>`).join("");
   $("workshop-presets").querySelectorAll("[data-ws-preset]").forEach((b) => {
     b.addEventListener("click", () => {
       const p = presets[Number(b.dataset.wsPreset)];
@@ -1214,7 +1187,6 @@ function initWorkshop() {
       $("ws-role").value = p.role;
     });
   });
-
   $("ws-bio").value = presets[0].bio;
   $("ws-role").value = presets[0].role;
 
@@ -1225,72 +1197,38 @@ function initWorkshop() {
     const stage = $("ws-stage");
     stage.classList.remove("hidden");
     stage.className = "portrait-stage" + (role.fx ? " " + role.fx : "");
-    const prompt = buildPortraitPrompt(bio, roleKey);
-    const seed = Math.floor(Math.random() * 999999);
-    generatePortraitImage(prompt, seed, $("ws-img"), $("ws-loader"), null);
+    generatePortraitImage(buildPortraitPrompt(bio, roleKey), Math.floor(Math.random() * 999999), $("ws-img"), $("ws-loader"), $("ws-loader-text"));
   });
 }
 
-/* ======================== ИНИЦИАЛИЗАЦИЯ СОБЫТИЙ ======================== */
 function bindEvents() {
-  // Лобби: вкладки Создать / Войти
   $("tab-btn-create").addEventListener("click", () => {
-    $("tab-btn-create").classList.add("active");
-    $("tab-btn-join").classList.remove("active");
-    $("lobby-create-block").classList.remove("hidden");
-    $("lobby-join-block").classList.add("hidden");
+    $("tab-btn-create").classList.add("active"); $("tab-btn-join").classList.remove("active");
+    $("lobby-create-block").classList.remove("hidden"); $("lobby-join-block").classList.add("hidden");
   });
   $("tab-btn-join").addEventListener("click", () => {
-    $("tab-btn-join").classList.add("active");
-    $("tab-btn-create").classList.remove("active");
-    $("lobby-join-block").classList.remove("hidden");
-    $("lobby-create-block").classList.add("hidden");
+    $("tab-btn-join").classList.add("active"); $("tab-btn-create").classList.remove("active");
+    $("lobby-join-block").classList.remove("hidden"); $("lobby-create-block").classList.add("hidden");
   });
+  $("select-scenario").addEventListener("change", (e) => $("custom-json-wrap").classList.toggle("hidden", e.target.value !== "custom"));
 
-  $("select-scenario").addEventListener("change", (e) => {
-    $("custom-json-wrap").classList.toggle("hidden", e.target.value !== "custom");
-  });
-
-  // Выбор слота Парень / Девушка
-  $("create-role-boy").addEventListener("click", () => {
-    state.createSlot = "boy";
-    $("create-role-boy").classList.add("active");
-    $("create-role-girl").classList.remove("active");
-  });
-  $("create-role-girl").addEventListener("click", () => {
-    state.createSlot = "girl";
-    $("create-role-girl").classList.add("active");
-    $("create-role-boy").classList.remove("active");
-  });
-  $("join-role-boy").addEventListener("click", () => {
-    state.joinSlot = "boy";
-    $("join-role-boy").classList.add("active");
-    $("join-role-girl").classList.remove("active");
-  });
-  $("join-role-girl").addEventListener("click", () => {
-    state.joinSlot = "girl";
-    $("join-role-girl").classList.add("active");
-    $("join-role-boy").classList.remove("active");
-  });
+  $("create-role-boy").addEventListener("click", () => { state.createSlot = "boy"; $("create-role-boy").classList.add("active"); $("create-role-girl").classList.remove("active"); });
+  $("create-role-girl").addEventListener("click", () => { state.createSlot = "girl"; $("create-role-girl").classList.add("active"); $("create-role-boy").classList.remove("active"); });
+  $("join-role-boy").addEventListener("click", () => { state.joinSlot = "boy"; $("join-role-boy").classList.add("active"); $("join-role-girl").classList.remove("active"); });
+  $("join-role-girl").addEventListener("click", () => { state.joinSlot = "girl"; $("join-role-girl").classList.add("active"); $("join-role-boy").classList.remove("active"); });
 
   $("btn-create-room").addEventListener("click", createOnlineRoom);
   $("btn-join-room").addEventListener("click", joinOnlineRoom);
   $("btn-demo-mode").addEventListener("click", startDemoMode);
 
-  // Шапка игры
   $("badge-room-code").addEventListener("click", () => {
     if (state.mode === "online" && state.roomCode) {
       navigator.clipboard?.writeText(state.roomCode).catch(() => {});
       showToast(`Код #${state.roomCode} скопирован!`);
     }
   });
-  $("badge-round").addEventListener("click", () => {
-    const next = ((state.roomData?.round || 1) % 4) + 1;
-    updateRoomField("round", next);
-  });
-  document.querySelectorAll(".t-preset").forEach((btn) => {
-    btn.addEventListener("click", () => setTimerPreset(Number(btn.dataset.sec)));
-  });
+  $("badge-round").addEventListener("click", () => updateRoomField("round", ((state.roomData?.round || 1) % 4) + 1));
+  document.querySelectorAll(".t-preset").forEach((btn) => btn.addEventListener("click", () => setTimerPreset(Number(btn.dataset.sec))));
   $("btn-timer-toggle").addEventListener("click", toggleTimer);
   $("btn-timer-reset").addEventListener("click", resetTimer);
   $("btn-sound-toggle").addEventListener("click", () => {
@@ -1298,78 +1236,35 @@ function bindEvents() {
     $("btn-sound-toggle").textContent = state.soundOn ? "🔊" : "🔇";
   });
 
-  $("btn-chp").addEventListener("click", () => {
-    const next = !state.roomData?.chp;
-    updateRoomField("chp", next);
-    if (next) playTone(260, 0.28, 0.16);
-  });
-
-  // Гермозатвор (100% непрозрачный)
-  $("btn-curtain").addEventListener("click", () => {
-    $("privacy-curtain").classList.remove("hidden");
-  });
-  $("btn-unlock-curtain").addEventListener("click", () => {
-    $("privacy-curtain").classList.add("hidden");
-  });
-
+  $("btn-curtain").addEventListener("click", () => $("privacy-curtain").classList.remove("hidden"));
+  $("btn-unlock-curtain").addEventListener("click", () => $("privacy-curtain").classList.add("hidden"));
   $("btn-exit-game").addEventListener("click", exitToLobby);
 
-  // Демо-переключатель экранов
-  $("demo-btn-boy").addEventListener("click", () => {
-    state.mySlot = "boy";
-    state.localDraftGesture = null;
-    $("dossier-module-details").open = false;
-    renderGame();
-  });
-  $("demo-btn-girl").addEventListener("click", () => {
-    state.mySlot = "girl";
-    state.localDraftGesture = null;
-    $("dossier-module-details").open = false;
-    renderGame();
-  });
+  $("demo-btn-boy").addEventListener("click", () => { state.mySlot = "boy"; state.localDraftGesture = null; $("dossier-module-details").open = false; renderGame(); });
+  $("demo-btn-girl").addEventListener("click", () => { state.mySlot = "girl"; state.localDraftGesture = null; $("dossier-module-details").open = false; renderGame(); });
 
-  // Перерисовка портрета
   $("btn-regen-portrait").addEventListener("click", () => {
-    const nextSeed = Math.floor(Math.random() * 999999);
-    updateRoomField(`portraits/${state.mySlot}/seed`, nextSeed);
+    updateRoomField(`portraits/${state.mySlot}/seed`, Math.floor(Math.random() * 999999));
     syncDossierPortrait(true);
   });
 
-  // Нижняя навигация
-  document.querySelectorAll(".nav-btn").forEach((btn) => {
-    btn.addEventListener("click", () => switchTab(btn.dataset.tab));
-  });
+  document.querySelectorAll(".nav-btn").forEach((btn) => btn.addEventListener("click", () => switchTab(btn.dataset.tab)));
 
-  // Жесты у шлюза
-  $("btn-gesture-open").addEventListener("click", () => {
-    state.localDraftGesture = "open";
-    renderGame();
-  });
-  $("btn-gesture-close").addEventListener("click", () => {
-    state.localDraftGesture = "close";
-    renderGame();
-  });
+  $("btn-gesture-open").addEventListener("click", () => { state.localDraftGesture = "open"; renderGame(); });
+  $("btn-gesture-close").addEventListener("click", () => { state.localDraftGesture = "close"; renderGame(); });
   $("btn-lock-gesture").addEventListener("click", () => {
     if (!state.localDraftGesture) return;
     const me = state.roomData.scenario.players[state.mySlot];
     const notes = getMyNotes();
     let extraOk = false;
-    if (me.role === "android" && Array.isArray(me.secretWords)) {
-      extraOk = me.secretWords.filter((_, i) => notes.words[i]).length >= me.secretWords.length;
-    } else if (me.role === "marauder") {
-      extraOk = (notes.lures || []).filter(Boolean).length >= 2;
-    }
-    updateRoomField(`airlock/${state.mySlot}`, {
-      gesture: state.localDraftGesture,
-      locked: true,
-      extraOk: extraOk,
-      extraNote: notes.text || ""
-    });
+    if (me.role === "android" && Array.isArray(me.secretWords)) extraOk = me.secretWords.filter((_, i) => notes.words[i]).length >= me.secretWords.length;
+    else if (me.role === "marauder") extraOk = (notes.lures || []).filter(Boolean).length >= 2;
+
+    updateRoomField(`airlock/${state.mySlot}`, { gesture: state.localDraftGesture, locked: true, extraOk, extraNote: notes.text || "" });
     playTone(580, 0.12, 0.12);
     showToast("Выбор зафиксирован!");
   });
 
-  // Модалки
   const openModal = (id) => $(id).classList.remove("hidden");
   $("btn-open-themes").addEventListener("click", () => openModal("modal-themes"));
   $("btn-game-themes").addEventListener("click", () => openModal("modal-themes"));
@@ -1380,37 +1275,31 @@ function bindEvents() {
     openModal("modal-settings");
   });
 
-  document.querySelectorAll("[data-close]").forEach((btn) => {
-    btn.addEventListener("click", () => $(btn.dataset.close).classList.add("hidden"));
-  });
-  document.querySelectorAll(".modal-backdrop").forEach((bg) => {
-    bg.addEventListener("click", (e) => {
-      if (e.target === bg) bg.classList.add("hidden");
-    });
-  });
+  document.querySelectorAll("[data-close]").forEach((btn) => btn.addEventListener("click", () => $(btn.dataset.close).classList.add("hidden")));
+  document.querySelectorAll(".modal-backdrop").forEach((bg) => bg.addEventListener("click", (e) => { if (e.target === bg) bg.classList.add("hidden"); }));
 
-  // Настройки ИИ
   $("btn-save-settings").addEventListener("click", () => {
-    state.settings.engine = $("select-gen-engine").value;
-    state.settings.geminiKey = $("input-gemini-key").value.trim();
-    localStorage.setItem("sh9_engine", state.settings.engine);
-    localStorage.setItem("sh9_gkey", state.settings.geminiKey);
+    const newEngine = $("select-gen-engine").value;
+    const newKey = $("input-gemini-key").value.trim();
+    if (newEngine !== state.settings.engine) clearImageCache();
+    state.settings.engine = newEngine;
+    state.settings.geminiKey = newKey;
+    localStorage.setItem("sh9_engine", newEngine);
+    localStorage.setItem("sh9_gkey", newKey);
     $("modal-settings").classList.add("hidden");
-    showToast("Настройки ИИ сохранены");
+    showToast("Настройки ИИ сохранены!");
+    if (state.roomData) syncDossierPortrait(true);
   });
   $("btn-clear-cache").addEventListener("click", () => {
-    Object.keys(localStorage)
-      .filter((k) => k.startsWith("sh9_img_"))
-      .forEach((k) => localStorage.removeItem(k));
+    clearImageCache();
     showToast("Кэш портретов очищен");
   });
 }
 
-/* ======================== СТАРТ ======================== */
 document.addEventListener("DOMContentLoaded", () => {
   initSnow();
   applyTheme(localStorage.getItem("sh9_theme") || "postcard");
-  renderBaseTab();
+  renderBaseStatic();
   initWorkshop();
   bindEvents();
 });
