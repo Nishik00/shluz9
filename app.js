@@ -1,5 +1,5 @@
 /* ============================================================================
-   ШЛЮЗ №9: МУЛЬТИВСЕЛЕННАЯ (v5.1) — CLOUDFLARE AI + 30 КАТАСТРОФ (10+10+10)
+   ШЛЮЗ №9: МУЛЬТИВСЕЛЕННАЯ (v5.2) — СПРАЙТЫ ART/ + CLOUDFLARE AI + 30 КАТАСТРОФ
    ============================================================================ */
 
 const firebaseConfig = {
@@ -13,6 +13,9 @@ const firebaseConfig = {
 };
 
 const DEFAULT_CF_WORKER_URL = "https://shluz9art.oriontom2006.workers.dev/";
+
+// Доступные расы в папке art/ (по мере добавления новых рас дописываем сюда: "elf", "vampire" и т.д.)
+const AVAILABLE_ART_RACES = ["human"];
 
 let db = null;
 try {
@@ -214,7 +217,7 @@ const ROLES = {
     name: "Псих", emoji: "👑", side: "enemy", sideLabel: "Враг",
     short: "Хочет, чтобы его выгнали! Побеждает против ЛЮБОЙ роли, показавшей ✊ (v5.1).",
     rules: "Главное правило v5.1: Псих мгновенно побеждает против ЛЮБОЙ роли (мирной, вражеской или джокера), если соперник показал ✊ (Выгнать).",
-    prompt: "wearing a crooked crumpled paper crown on head, tangled Christmas fairy lights around shoulders, mismatched winter boots, mischievous goofy grin",
+    prompt: "disheveled warm knit winter sweater, quirky gentle smile",
     fx: "fx-tremor"
   },
   android: {
@@ -228,7 +231,7 @@ const ROLES = {
     name: "Заражённый", emoji: "🦠", side: "enemy", sideLabel: "Враг",
     short: "Скрывает симптомы: нужно 2 раза предложить помощь или передать вещь, чтобы быть рядом и передать заражение.",
     rules: "Враг. Нужно 2 раза предложить контакт/помощь (передать вещь, помочь рядом) и попасть внутрь (✋+✋ против Мирного). Против Врага — «Враг врагу волк» (✊ бьёт ✋).",
-    prompt: "surrounded by faint swirling soft greenish watercolor frost mist and holding a tiny glass vial",
+    prompt: "pale desaturated zombie-like complexion surrounded by faint swirling mist",
     fx: ""
   },
   journalist: {
@@ -242,12 +245,12 @@ const ROLES = {
     name: "Пранкер", emoji: "🃏", side: "joker", sideLabel: "Джокер",
     short: "Выполняет секретную миссию в процессе игры и предсказывает финальный жест напарника.",
     rules: "Джокер. Побеждает, если выполнил свою секретную миссию (см. Служебный модуль) и точно предсказал жест напарника (✋ или ✊) в «Шлюзе».",
-    prompt: "wearing a cute miniature colorful winter jester hat with tiny bells",
+    prompt: "wearing a cozy winter jacket with a small hidden action camera strapped on chest",
     fx: ""
   }
 };
 
-/* ======================== ВСТРОЕННЫЕ СЦЕНАРИИ (ПОД 10+10+10) ======================== */
+/* ======================== ВСТРОЕННЫЕ СЦЕНАРИИ (ПОКА ТОЛЬКО ЛЮДИ: ПАРЕНЬ И ДЕВУШКА) ======================== */
 const SCENARIOS = {
   sc1: {
     id: "sc1",
@@ -255,10 +258,12 @@ const SCENARIOS = {
     truthCatastrophe: CATASTROPHE_GROUPS[2].items[5],
     players: {
       boy: {
+        race: "human",
+        gender: "m",
         role: "android",
-        name: "Скелет-слесарь Артур",
-        bio: "40 лет • Скелет в свитере с оленями • Слесарь-такелажник. Разбирается в тросах и герметизации, но в речи проскакивают странные слова.",
-        visualEn: "friendly skeleton in a red Nordic reindeer knit sweater, green winter beanie, and small leather tool belt",
+        name: "Слесарь Артур",
+        bio: "28 лет • Человек (парень) • Слесарь-такелажник. Разбирается в тросах и герметизации, но в речи проскакивают странные слова.",
+        visualEn: "young human boy mechanic in a knitted winter sweater and beanie",
         situationType: "variants",
         variants: [
           CATASTROPHE_GROUPS[2].items[0],
@@ -272,14 +277,16 @@ const SCENARIOS = {
           { type: "Предмет 1", title: "Кислородный баллон с редуктором", desc: "Даст 20 минут чистого воздуха при падении давления." },
           { type: "Предмет 2", title: "Разводной ключ с трещоткой", desc: "Открутит примёрзший клапан или заклинивший люк шлюза." },
           { type: "Навык", title: "Холодная сварка и пайка", desc: "За 2 минуты залатает трещину в обшивке или трубке." },
-          { type: "Факт", title: "Не чувствует холода", desc: "Может работать без перчаток при −40°C, но боится статического разряда." }
+          { type: "Факт", title: "Не боится мороза", desc: "Может работать на ветру при −40°C, но нервничает рядом со статическим электричеством." }
         ]
       },
       girl: {
+        race: "human",
+        gender: "f",
         role: "marauder",
-        name: "Лисичка-верхолаз Мира",
-        bio: "26 лет • Рыжая лисичка на двух ногах в тёплом пальто • Монтажник-высотник. Обаятельно выспрашивает чужие вещи.",
-        visualEn: "whimsical anthropomorphic red fox standing upright on two legs wearing a warm beige winter wool coat and striped knit scarf",
+        name: "Монтажница Мира",
+        bio: "24 года • Человек (девушка) • Монтажник-высотник. Обаятельно выспрашивает чужие вещи.",
+        visualEn: "young human girl with low pigtails wearing a warm winter coat with fur trim",
         situationType: "exact",
         exactText: CATASTROPHE_GROUPS[2].items[5] + " До посадки 18 минут — нужны прочные крепления, инструмент и герметизация.",
         cards: [
@@ -298,10 +305,12 @@ const SCENARIOS = {
     truthCatastrophe: CATASTROPHE_GROUPS[0].items[8],
     players: {
       boy: {
+        race: "human",
+        gender: "m",
         role: "pacifist",
-        name: "Пингвин-инженер Борис",
-        bio: "38 лет • Пингвин в вязаной шапке и полосатом шарфе • Электромеханик. Верит во взаимовыручку даже в лютый шторм.",
-        visualEn: "cozy anthropomorphic penguin standing upright wearing a knit winter beanie, striped scarf, and warm wool overalls",
+        name: "Инженер Борис",
+        bio: "31 год • Человек (парень) • Электромеханик маяка. Верит во взаимовыручку даже в лютый шторм.",
+        visualEn: "young human boy wearing a knitted winter beanie and light blue coat",
         situationType: "exact",
         exactText: CATASTROPHE_GROUPS[0].items[8] + " Свет нужно зажечь за 15 минут.",
         suspectRoles: ["survivor", "concussed", "pranker", "android", "saboteur", "psych"],
@@ -314,10 +323,12 @@ const SCENARIOS = {
         ]
       },
       girl: {
+        race: "human",
+        gender: "f",
         role: "psych",
-        name: "Вампирша-архивариус Эвелина",
-        bio: "112 лет • Юная на вид вампирша в старинном зимнем пальто • Хранительница журналов маяка. Обожает, когда её выгоняют в шторм.",
-        visualEn: "whimsical storybook little female vampire wearing a dark fur-trimmed vintage winter coat and red knitted scarf",
+        name: "Архивариус Эвелина",
+        bio: "23 года • Человек (девушка) • Хранительница журналов маяка. Обожает, когда её выгоняют в шторм.",
+        visualEn: "young human girl with messy hair wearing an oversized maroon winter sweater",
         situationType: "variants",
         variants: [
           CATASTROPHE_GROUPS[0].items[8],
@@ -330,7 +341,7 @@ const SCENARIOS = {
           { type: "Профессия", title: "Архивариус и картограф", desc: "Знает все потайные ходы башни и расписание судов." },
           { type: "Предмет 1", title: "Керосиновая лампа с красным стеклом", desc: "Даёт странный багровый свет, но горит даже на сквозняке." },
           { type: "Предмет 2", title: "Связка старинных ключей", desc: "Один открывает генераторную, остальные — просто звенят." },
-          { type: "Навык", title: "Ночное зрение", desc: "Видит в полной темноте лучше любого фонаря." },
+          { type: "Навык", title: "Отличная память на темноту", desc: "Ориентируется в башне на ощупь лучше любого фонаря." },
           { type: "Факт", title: "Смеётся, когда мигает свет", desc: "Уверяет, что это просто праздничное настроение." }
         ]
       }
@@ -356,7 +367,7 @@ const state = {
   lastBeepSec: -1,
   timerRaf: null,
   settings: {
-    engine: localStorage.getItem("sh9_engine_v2") || "cloudflare",
+    engine: localStorage.getItem("sh9_engine_v3") || "art",
     cfUrl: localStorage.getItem("sh9_cfurl") || DEFAULT_CF_WORKER_URL,
     geminiKey: localStorage.getItem("sh9_gkey") || ""
   },
@@ -415,6 +426,28 @@ function resolveRoleKey(val) {
   const low = String(val).toLowerCase().trim();
   const found = ROLE_ORDER.find((k) => ROLES[k].name.toLowerCase() === low);
   return found || "";
+}
+
+function getSpritePath(player, slot) {
+  const rawRace = String(player?.race || "human").toLowerCase().trim();
+  const race = AVAILABLE_ART_RACES.includes(rawRace) ? rawRace : "human";
+  const rawGender = String(player?.gender || "").toLowerCase().trim();
+  let gender;
+  if (rawGender === "f" || rawGender === "female" || rawGender === "girl" || rawGender === "ж") {
+    gender = "f";
+  } else if (rawGender === "m" || rawGender === "male" || rawGender === "boy" || rawGender === "м") {
+    gender = "m";
+  } else {
+    gender = slot === "girl" ? "f" : "m";
+  }
+  const roleKey = resolveRoleKey(player?.role) || "survivor";
+  return {
+    primary: `art/${race}_${gender}_${roleKey}.png`,
+    fallback: `art/human_${gender}_${roleKey}.png`,
+    race,
+    gender,
+    roleKey
+  };
 }
 
 function detectCatastropheGroup(truthText) {
@@ -481,7 +514,6 @@ function getRoleCatastropheVariants(me, data) {
 
   if (me.role === "saboteur") {
     if (Array.isArray(me.variants) && me.variants.length >= 12) return me.variants.slice(0, 12);
-    // 10 из нужной категории + 2 из соседних категорий
     const picked = group.items.includes(truth) ? [...group.items] : [truth, ...group.items.slice(0, 9)];
     const otherGroups = CATASTROPHE_GROUPS.filter((g) => g.id !== group.id);
     for (let i = 0; i < otherGroups.length && picked.length < 12; i++) {
@@ -583,16 +615,17 @@ function upgradeSettingsModalUI() {
   if (!sheet) return;
   sheet.innerHTML = `
     <div class="modal-head">
-      <h2 style="font-size:26px;">⚙️ Генератор портретов</h2>
+      <h2 style="font-size:26px;">⚙️ Портреты персонажей</h2>
       <button class="btn btn-icon" data-close="modal-settings">✕</button>
     </div>
     <div class="card-soft" style="font-size:12.5px;line-height:1.45;">
-      <b>Cloudflare Workers AI</b> подключён по умолчанию — рисует <b>FLUX.1-schnell</b> автоматически на всех телефонах без ключей и лимитов 45 сек.
+      По умолчанию включены <b>готовые спрайты из папки art/</b> — они открываются мгновенно и в едином стиле. Пока доступны расы: <b>Люди (парень и девушка)</b>.
     </div>
     <div>
-      <label class="kicker" for="select-gen-engine">Движок рисования</label>
+      <label class="kicker" for="select-gen-engine">Источник портретов</label>
       <select id="select-gen-engine" style="margin-top:5px;">
-        <option value="cloudflare">Cloudflare Workers AI — FLUX (автомат, без ключей)</option>
+        <option value="art">🎨 Готовые спрайты (папка art/ — моментально)</option>
+        <option value="cloudflare">Cloudflare Workers AI — FLUX (автогенерация)</option>
         <option value="gemini">Gemini API / Imagen (по ключу)</option>
         <option value="pollinations">Pollinations — запасной</option>
       </select>
@@ -766,7 +799,35 @@ function triggerChpOnce() {
   showToast("🚨 ЧП запущено на 3–4 раунды!");
 }
 
-/* ======================== ИИ-ПОРТРЕТЫ (CLOUDFLARE WORKERS AI) ======================== */
+/* ======================== ПОРТРЕТЫ (ПАПКА ART/ + ЗАПАСНОЙ ИИ) ======================== */
+function loadLocalSprite(spriteInfo, imgEl, loaderEl, loaderTextEl, bustCache = false) {
+  imgEl.classList.add("hidden");
+  loaderEl.classList.remove("hidden");
+  if (loaderTextEl) loaderTextEl.textContent = "Загружаем портрет…";
+
+  const suffix = bustCache ? `?v=${Date.now()}` : "";
+  const trySrc = (src, isFallback) => {
+    const preload = new Image();
+    preload.onload = () => {
+      imgEl.style.objectFit = "contain";
+      imgEl.style.background = "#f5edd8";
+      imgEl.src = src;
+      imgEl.classList.remove("hidden");
+      loaderEl.classList.add("hidden");
+    };
+    preload.onerror = () => {
+      if (!isFallback && spriteInfo.fallback && spriteInfo.fallback !== spriteInfo.primary) {
+        trySrc(spriteInfo.fallback + suffix, true);
+      } else if (loaderTextEl) {
+        loaderTextEl.innerHTML = `<b>Спрайт не найден:</b><br/><small>${escapeHtml(spriteInfo.primary)}</small><br/><small>Проверь, что папка <b>art</b> загружена на GitHub.</small>`;
+      }
+    };
+    preload.src = src;
+  };
+
+  trySrc(spriteInfo.primary + suffix, false);
+}
+
 function buildPortraitPrompt(bioText, roleKey) {
   const role = ROLES[roleKey] || ROLES.survivor;
   return [
@@ -866,12 +927,14 @@ async function callGeminiImageApi(apiKey, prompt) {
 
   const joined = errors.join(" | ");
   if (/limit:\s*0|quota|billed|billing|RESOURCE_EXHAUSTED/i.test(joined)) {
-    throw new Error("На бесплатном ключе Google AI Studio квота картинок = 0. Используй Cloudflare Workers AI в ⚙️ ИИ.");
+    throw new Error("На бесплатном ключе Google AI Studio квота картинок = 0. Используй спрайты art/ или Cloudflare в ⚙️ ИИ.");
   }
   throw new Error(errors[0] || "Ошибка Gemini API");
 }
 
 async function generatePortraitImage(prompt, seed, imgEl, loaderEl, loaderTextEl) {
+  imgEl.style.objectFit = "";
+  imgEl.style.background = "";
   imgEl.classList.add("hidden");
   loaderEl.classList.remove("hidden");
 
@@ -902,7 +965,7 @@ async function generatePortraitImage(prompt, seed, imgEl, loaderEl, loaderTextEl
   if (engine === "gemini") {
     const apiKey = state.settings.geminiKey.trim();
     if (!apiKey) {
-      if (loaderTextEl) loaderTextEl.innerHTML = `Вставь ключ в <b>⚙️ ИИ</b> или выбери Cloudflare Workers AI.`;
+      if (loaderTextEl) loaderTextEl.innerHTML = `Вставь ключ в <b>⚙️ ИИ</b> или выбери готовые спрайты art/.`;
       return;
     }
     if (loaderTextEl) loaderTextEl.textContent = "Gemini рисует акварельную открытку…";
@@ -927,7 +990,7 @@ async function generatePortraitImage(prompt, seed, imgEl, loaderEl, loaderTextEl
     loaderEl.classList.add("hidden");
   };
   preload.onerror = () => {
-    if (loaderTextEl) loaderTextEl.textContent = "Сервер Pollinations не ответил. Переключись на Cloudflare в ⚙️ ИИ.";
+    if (loaderTextEl) loaderTextEl.textContent = "Сервер Pollinations не ответил. Переключись на спрайты art/ в ⚙️ ИИ.";
   };
   preload.src = fluxUrl;
 }
@@ -937,13 +1000,19 @@ function syncDossierPortrait(force = false) {
   const player = state.roomData?.scenario?.players?.[state.mySlot];
   if (!player) return;
   const seed = state.roomData?.portraits?.[state.mySlot]?.seed || 101;
-  const sig = `${state.roomCode}_${state.mySlot}_${player.role}_${seed}_${state.settings.engine}`;
+  const spriteInfo = getSpritePath(player, state.mySlot);
+  const sig = `${state.roomCode}_${state.mySlot}_${spriteInfo.primary}_${seed}_${state.settings.engine}`;
   if (!force && sig === lastPortraitSig) return;
   lastPortraitSig = sig;
 
   const role = ROLES[player.role] || ROLES.survivor;
   $("portrait-stage").className = "portrait-stage" + (role.fx ? " " + role.fx : "");
   $("portrait-caption").textContent = player.name;
+
+  if (state.settings.engine === "art") {
+    loadLocalSprite(spriteInfo, $("portrait-img"), $("portrait-loader"), $("portrait-loader-text"), force);
+    return;
+  }
 
   const prompt = buildPortraitPrompt(player.visualEn || player.bio, player.role);
   generatePortraitImage(prompt, seed, $("portrait-img"), $("portrait-loader"), $("portrait-loader-text"));
@@ -1516,7 +1585,7 @@ function renderBaseStatic() {
   if (catHead) catHead.textContent = `Список катастроф (${CATASTROPHES_30.length}: 10+10+10)`;
 
   $("base-rules-box").innerHTML = `
-    <div class="kicker">Краткая памятка • Шлюз №9 (v5.1)</div>
+    <div class="kicker">Краткая памятка • Шлюз №9 (v5.2)</div>
     <h2 style="font-size:26px;margin:2px 0 6px;">Как проходит партия</h2>
     <ul style="margin:0;padding-left:18px;font-size:13.5px;display:flex;flex-direction:column;gap:5px;">
       <li><b>4 раунда:</b> открывайте по 1 карте за раунд (максимум 4 из 5), обсуждайте катастрофу и проверяйте напарника.</li>
@@ -1654,11 +1723,12 @@ function switchTab(tabId) {
 
 function initWorkshop() {
   const presets = [
-    { label: "💀 Скелет-Андроид", bio: "friendly winter skeleton mechanic in a red Nordic reindeer sweater and green winter beanie", role: "android" },
-    { label: "🦊 Лиса-Мародёр", bio: "whimsical anthropomorphic red fox woman standing upright in a warm beige coat and striped scarf", role: "marauder" },
-    { label: "🐧 Пингвин-Журналист", bio: "cozy anthropomorphic penguin plumber in a knitted beanie, striped scarf and overalls", role: "journalist" },
-    { label: "🧛 Вампирша-Псих", bio: "whimsical storybook little winter female vampire in a dark fur-trimmed winter coat and red scarf", role: "psych" },
-    { label: "👻 Призрак-Детектив", bio: "sweet floating little winter ghost wearing a knitted winter beanie and striped scarf", role: "detective" }
+    { label: "👦 Парень — Выживший", bio: "Человек (парень) • human boy", role: "survivor" },
+    { label: "👧 Девушка — Выживший", bio: "Человек (девушка) • human girl", role: "survivor" },
+    { label: "👦 Парень — Андроид", bio: "Человек (парень) • human boy", role: "android" },
+    { label: "👧 Девушка — Мародёр", bio: "Человек (девушка) • human girl", role: "marauder" },
+    { label: "👦 Парень — Заражённый", bio: "Человек (парень) • human boy", role: "infected" },
+    { label: "👧 Девушка — Пранкер", bio: "Человек (девушка) • human girl", role: "pranker" }
   ];
   $("ws-role").innerHTML = ROLE_ORDER.map((k) => `<option value="${k}">${ROLES[k].emoji} ${ROLES[k].name}</option>`).join("");
   $("workshop-presets").innerHTML = presets.map((p, i) => `<button type="button" class="check-chip" data-ws-preset="${i}">${p.label}</button>`).join("");
@@ -1673,12 +1743,20 @@ function initWorkshop() {
   $("ws-role").value = presets[0].role;
 
   $("ws-btn-gen").addEventListener("click", () => {
-    const bio = $("ws-bio").value.trim() || "cozy winter elf in a mossy green tunic";
+    const bio = $("ws-bio").value.trim() || "Человек (парень)";
     const roleKey = $("ws-role").value;
     const role = ROLES[roleKey] || ROLES.survivor;
     const stage = $("ws-stage");
     stage.classList.remove("hidden");
     stage.className = "portrait-stage" + (role.fx ? " " + role.fx : "");
+
+    if (state.settings.engine === "art") {
+      const isFemale = /девуш|девоч|жен|girl|female|woman/i.test(bio);
+      const spriteInfo = getSpritePath({ race: "human", gender: isFemale ? "f" : "m", role: roleKey }, isFemale ? "girl" : "boy");
+      loadLocalSprite(spriteInfo, $("ws-img"), $("ws-loader"), $("ws-loader-text"), true);
+      return;
+    }
+
     generatePortraitImage(buildPortraitPrompt(bio, roleKey), Math.floor(Math.random() * 999999), $("ws-img"), $("ws-loader"), $("ws-loader-text"));
   });
 }
@@ -1780,11 +1858,11 @@ function bindEvents() {
     state.settings.engine = newEngine;
     state.settings.cfUrl = newCfUrl;
     state.settings.geminiKey = newGKey;
-    localStorage.setItem("sh9_engine_v2", newEngine);
+    localStorage.setItem("sh9_engine_v3", newEngine);
     localStorage.setItem("sh9_cfurl", newCfUrl);
     localStorage.setItem("sh9_gkey", newGKey);
     $("modal-settings").classList.add("hidden");
-    showToast("Настройки ИИ сохранены!");
+    showToast("Настройки сохранены!");
     if (state.roomData) syncDossierPortrait(true);
   });
   $("btn-clear-cache").addEventListener("click", () => {
