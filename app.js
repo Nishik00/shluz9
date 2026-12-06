@@ -1,5 +1,5 @@
 /* ============================================================================
-   ШЛЮЗ №9: МУЛЬТИВСЕЛЕННАЯ (v5.1) — 30 КАТАСТРОФ, ДЕТЕКТИВ, ЧП 3-4 РАУНДА, ИИ
+   ШЛЮЗ №9: МУЛЬТИВСЕЛЕННАЯ (v5.1) — 13 РОЛЕЙ, 30 КАТАСТРОФ, ЧП 10с, HF ROUTER
    ============================================================================ */
 
 const firebaseConfig = {
@@ -31,7 +31,7 @@ const THEMES = [
   { id: "lab", name: "🧪 Лаборатория", sub: "Светлая база", colors: ["#f4f7fb", "#0f766e", "#dc2626"] }
 ];
 
-/* ======================== ПОЛНЫЙ СПИСОК 30 КАТАСТРОФ ======================== */
+/* ======================== 30 КАТАСТРОФ ======================== */
 const CATASTROPHES_30 = [
   "Разгерметизация гондолы дирижабля на высоте 4 км во время ледяного шторма.",
   "Магнитная буря вывела из строя генератор северного маяка, к скалам идёт грузовой паром.",
@@ -62,7 +62,7 @@ const CATASTROPHES_30 = [
   "Обледенение лопастей ветряной электростанции грозит обрушением башни на жилой модуль.",
   "Короткое замыкание на речном пароме посреди ледохода — двигатель заглох, судно несёт на мост.",
   "Прорыв метана в старой соляной шахте — малейшая искра приведёт к взрыву.",
-  "Солнечная вспышка сожгла автоматику автоматического бункера — подача воздуха идёт вручную."
+  "Солнечная вспышка сожгла автоматику бункера — подача воздуха идёт вручную."
 ];
 
 /* ======================== ЧП-СОБЫТИЯ (1 РАЗ ПОСЛЕ 2-ГО РАУНДА, НА 3–4 РАУНДЫ) ======================== */
@@ -71,28 +71,28 @@ const CHP_EVENTS = [
     id: "pressure_drop",
     title: "Падение давления в шлюзе!",
     text: "Из-под прокладки люка вырывается ледяной пар. Протокол переходит в жёсткий режим до самого финала.",
-    r3: "3-й раунд: открывая карту, каждый за 10 секунд объясняет, как именно она спасает от катастрофы (замялся — минус доверие).",
-    r4: "4-й раунд: перед финалом каждый задаёт напарнику ровно 1 прямой вопрос, на который нельзя отвечать уклончиво."
+    r3: "3-й раунд: открывая карту, каждый за 10 секунд объясняет, как именно она спасает от катастрофы.",
+    r4: "4-й раунд: перед финалом каждый задаёт напарнику ровно 1 прямой вопрос, на который нельзя отвечать расплывчато."
   },
   {
     id: "blackout_candle",
     title: "Отключение основного света!",
     text: "Лампы погасли — осталась лишь дрожащая свеча. Связь работает с перебоями.",
     r3: "3-й раунд: обсуждение идёт в режиме блица — на каждую реплику даётся не больше 15 секунд по таймеру.",
-    r4: "4-й раунд: каждый обязан указать на одну открытую карту напарника, которая кажется самой бесполезной или подозрительной."
+    r4: "4-й раунд: каждый обязан указать на одну открытую карту напарника, которая кажется самой подозрительной."
   },
   {
     id: "intercom_glitch",
     title: "Сбой интеркома — режим «Да / Нет»!",
     text: "Динамик хрипит и обрезает длинные оправдания.",
     r3: "3-й раунд: после открытия карт вы задаёте друг другу по 2 вопроса — отвечать можно ТОЛЬКО «Да» или «Нет».",
-    r4: "4-й раунд: разрешено говорить свободно, но нужно одним предложением назвать, какую роль вы подозреваете у напарника."
+    r4: "4-й раунд: можно говорить свободно, но нужно одним предложением назвать, какую роль вы подозреваете у напарника."
   },
   {
     id: "scanner_red",
     title: "Красный сигнал биосканера!",
     text: "Датчик у двери зафиксировал аномалию — кто-то явно скрывает опасный предмет или намерение.",
-    r3: "3-й раунд: вы обязаны обсудить именно предметы и факты друг друга — профессии в этом раунде не считаются аргументом.",
+    r3: "3-й раунд: обсуждайте только предметы и факты друг друга — профессии в этом раунде не считаются аргументом.",
     r4: "4-й раунд: каждый вслух называет 1 причину пустить напарника (✋) и 1 причину выгнать его (✊)."
   },
   {
@@ -111,7 +111,29 @@ const CHP_EVENTS = [
   }
 ];
 
-/* ======================== 13 РОЛЕЙ (v5.1) ======================== */
+const PRANKER_MISSIONS = [
+  "Убеди напарника хотя бы раз согласиться с явно абсурдным планом спасения.",
+  "В одном из раундов притворись, что полностью забыл, какая снаружи катастрофа.",
+  "Поменяй своё мнение о напарнике на противоположное прямо посреди обсуждения.",
+  "Заставь напарника трижды повторить или перепроверить одну и ту же деталь его досье."
+];
+
+/* ======================== 13 РОЛЕЙ В ТОЧНОМ ПОРЯДКЕ (v5.1) ======================== */
+const ROLE_ORDER = [
+  // Мирные (6)
+  "survivor", "concussed", "panicker", "detective", "pacifist", "evasive",
+  // Враги (5)
+  "saboteur", "marauder", "psych", "android", "infected",
+  // Джокеры (2)
+  "journalist", "pranker"
+];
+
+const ROLE_GROUPS = [
+  { id: "ally", title: "Мирные (6)", keys: ["survivor", "concussed", "panicker", "detective", "pacifist", "evasive"] },
+  { id: "enemy", title: "Враги (5)", keys: ["saboteur", "marauder", "psych", "android", "infected"] },
+  { id: "joker", title: "Джокеры (2)", keys: ["journalist", "pranker"] }
+];
+
 const ROLES = {
   survivor: {
     name: "Выживший", emoji: "🏮", side: "ally", sideLabel: "Мирный",
@@ -120,93 +142,93 @@ const ROLES = {
     prompt: "holding a warm glowing vintage brass storm lantern",
     fx: ""
   },
-  detective: {
-    name: "Детектив", emoji: "🔍", side: "ally", sideLabel: "Мирный",
-    short: "Знает точную катастрофу и 2 роли, которых точно нет в этой партии (см. Служебный модуль).",
-    rules: "Знает 2 исключённые роли. Побеждает по общим правилам мирных либо если в финале точно назвал роль врага.",
-    prompt: "holding a classic round brass magnifying glass in hand",
-    fx: ""
-  },
-  journalist: {
-    name: "Журналист", emoji: "📷", side: "ally", sideLabel: "Мирный",
-    short: "Собирает факты и улики. Не боится задавать неудобные вопросы.",
-    rules: "Побеждает, если выжил с мирным (✋+✋) или разоблачил врага (✊), открыв минимум 3 карты на столе.",
-    prompt: "wearing a small vintage film camera on neck strap and holding a tiny notebook",
-    fx: ""
-  },
-  pacifist: {
-    name: "Пацифист", emoji: "🕊️", side: "ally", sideLabel: "Мирный",
-    short: "Всегда за сотрудничество. Имеет список из 6 возможных ролей напарника.",
-    rules: "Побеждает при ✋+✋ с мирным. Если напарник оказался врагом или показал ✊ — Пацифист может вырвать победу, угадав роль напарника из списка 6 ролей.",
-    prompt: "holding a delicate green olive twig with a tiny white paper origami dove",
-    fx: ""
-  },
   concussed: {
     name: "Контуженный", emoji: "🤕", side: "ally", sideLabel: "Мирный",
-    short: "Мирный, но видит 4 варианта катастрофы вместо точной — память сбита.",
-    rules: "Должен по разговору понять реальную угрозу и выжить: побеждает при ✋+✋ с мирным или поймав врага жестом ✊.",
+    short: "Мирный, но помнит только 3 варианта катастрофы (1 верный).",
+    rules: "Должен по разговору понять реальную катастрофу и выжить по правилам мирных: ✋+✋ с мирным или ✊ против врага.",
     prompt: "wearing a white head gauze bandage with two tiny drawn golden dizzy stars floating above head",
     fx: ""
   },
   panicker: {
-    name: "Паникёр", emoji: "🔔", side: "neutral", sideLabel: "Особый",
-    short: "Ожидает худшего и боится пускать кого-либо в шлюз.",
-    rules: "Побеждает, если в финале хотя бы один игрок показал ✊ (шлюз не открылся полностью), кроме случая против Психа.",
+    name: "Паникёр", emoji: "🔔", side: "ally", sideLabel: "Мирный",
+    short: "Знает точную катастрофу, но обязан 1 раз за партию нагло соврать, назвав другую катастрофу из списка 30.",
+    rules: "Мирный. Обязан один раз за игру вбросить ложную катастрофу из общего списка, но побеждает по правилам мирных (✋+✋ с мирным или ✊ против врага).",
     prompt: "holding a small red vintage hand alarm bell with tiny ink ringing lines",
     fx: ""
   },
-  pranker: {
-    name: "Пранкер", emoji: "🃏", side: "neutral", sideLabel: "Трикстер",
-    short: "Блефует, шутит и провоцирует напарника на неверный шаг.",
-    rules: "Побеждает, если его финальный жест отличается от жеста напарника (✋ против ✊ или ✊ против ✋).",
-    prompt: "wearing a cute miniature colorful winter jester hat with tiny bells",
+  detective: {
+    name: "Детектив", emoji: "🔍", side: "ally", sideLabel: "Мирный",
+    short: "Знает точную катастрофу и 2 роли, которых точно нет в этой партии (см. Служебный модуль).",
+    rules: "Знает 2 исключённые роли. Побеждает по правилам мирных либо если в финале точно назвал роль врага.",
+    prompt: "holding a classic round brass magnifying glass in hand",
+    fx: ""
+  },
+  pacifist: {
+    name: "Пацифист", emoji: "🕊️", side: "ally", sideLabel: "Мирный",
+    short: "Знает точную катастрофу, всегда показывает ✋ и имеет список из 6 подозреваемых ролей.",
+    rules: "Всегда показывает жест ✋ (Довериться). Побеждает с мирным (✋+✋), а против врага может победить, точно разоблачив его роль из своего списка 6 ролей.",
+    prompt: "holding a delicate green olive twig with a tiny white paper origami dove",
     fx: ""
   },
   evasive: {
-    name: "Уклончивый", emoji: "🎭", side: "neutral", sideLabel: "Трикстер",
-    short: "Уходит от прямых ответов и прячет истинные намерения.",
-    rules: "Побеждает, если выжил при ✋+✋ ИЛИ если напарник после финала не смог назвать его роль.",
-    prompt: "holding a tiny vintage masquerade eye mask with delicate drawn question marks",
-    fx: ""
-  },
-  android: {
-    name: "Сбойный Андроид", emoji: "🤖", side: "enemy", sideLabel: "Враг",
-    short: "Видит 4 варианта катастрофы и обязан незаметно произнести 5 секретных слов.",
-    rules: "Побеждает, если произнёс все 5 секретных слов и напарник показал ✋ (впустил в шлюз). При «Враг врагу волк» выполнение 5/5 слов даёт перевес.",
-    prompt: "one arm is clearly a vintage brass steampunk mechanical prosthetic arm with tiny exposed gears and tiny drawn electric sparks",
-    fx: "fx-glitch"
-  },
-  marauder: {
-    name: "Мародёр", emoji: "💰", side: "enemy", sideLabel: "Враг",
-    short: "Знает точную катастрофу. Цель (v5.1) — 2 раза успешно выманить предмет у напарника.",
-    rules: "Нужно 2 раза предложить напарнику отдать/передать предмет и получить согласие. Побеждает, если закрыл 2/2 попытки выманивания и переиграл напарника (проник по ✋ или перехватил по ✊).",
-    prompt: "holding a small tied burlap sack with a few peeking gold coins",
+    name: "Уклончивый", emoji: "🎭", side: "ally", sideLabel: "Мирный",
+    short: "Знает точную катастрофу, но обязан отвечать на вопросы партнёра только встречными вопросами.",
+    rules: "Мирный. На все вопросы партнёра отвечает вопросом на вопрос, из-за чего вызывает подозрения. Побеждает по правилам мирных (✋+✋ с мирным или ✊ против врага).",
+    prompt: "holding a tiny vintage masquerade eye mask with delicate drawn ink question marks",
     fx: ""
   },
   saboteur: {
     name: "Диверсант", emoji: "💣", side: "enemy", sideLabel: "Враг",
-    short: "Имеет список из 12 возможных катастроф (из 30) и стремится сорвать спасение.",
-    rules: "Побеждает, если в финале заблокировал шлюз (✊) против доверчивого напарника (✋) либо угадал реальную катастрофу.",
+    short: "Видит 12 похожих катастроф (из 30) и пытается незаметно проникнуть в шлюз.",
+    rules: "Враг. Против Мирного должен пройти внутрь (✋+✋) либо угадать реальную катастрофу. Против другого Врага действует «Враг врагу волк» (✊ бьёт ✋).",
     prompt: "holding a small round dark vintage cartoon bomb with a tiny fizzing sparkler fuse",
+    fx: ""
+  },
+  marauder: {
+    name: "Мародёр", emoji: "💰", side: "enemy", sideLabel: "Враг",
+    short: "Знает точную катастрофу. Цель (v5.1) — 2 раза предложить напарнику взять/передать предмет.",
+    rules: "Враг. Нужно 2 раза предложить взять/передать предмет и получить согласие. Против Мирного побеждает при 2/2 и входе по ✋+✋; против Врага — по «Враг врагу волк» (✊ бьёт ✋).",
+    prompt: "holding a small tied burlap sack with a few peeking gold coins",
     fx: ""
   },
   psych: {
     name: "Псих", emoji: "👑", side: "enemy", sideLabel: "Враг",
-    short: "Хочет, чтобы его выгнали! Срабатывает против ЛЮБОЙ роли, показавшей ✊ (v5.1).",
-    rules: "Главное правило v5.1: Псих мгновенно побеждает против ЛЮБОЙ роли (мирной, особой или вражеской), если напарник показал ✊ (Выгнать).",
-    prompt: "wearing a crooked crumpled paper crown on head, tangled Christmas string lights around shoulders, mismatched winter boots, slightly crossed mischievous eyes and a goofy grin",
+    short: "Хочет, чтобы его выгнали! Побеждает против ЛЮБОЙ роли, показавшей ✊ (v5.1).",
+    rules: "Главное правило v5.1: Псих мгновенно побеждает против ЛЮБОЙ роли (мирной, вражеской или джокера), если соперник показал ✊ (Выгнать).",
+    prompt: "wearing a crooked crumpled paper crown on head, tangled Christmas fairy lights around shoulders, mismatched winter boots, mischievous goofy grin",
     fx: "fx-tremor"
+  },
+  android: {
+    name: "Сбойный Андроид", emoji: "🤖", side: "enemy", sideLabel: "Враг",
+    short: "Видит 4 варианта катастрофы и обязан незаметно произнести 5 секретных слов.",
+    rules: "Враг. Против Мирного побеждает, если произнёс 5/5 секретных слов и попал внутрь (✋+✋). Против другого Врага действует «Враг врагу волк» (✊ бьёт ✋).",
+    prompt: "one arm is clearly a vintage brass steampunk mechanical prosthetic arm with tiny exposed gears and tiny drawn electric sparks",
+    fx: "fx-glitch"
   },
   infected: {
     name: "Заражённый", emoji: "🦠", side: "enemy", sideLabel: "Враг",
-    short: "Скрывает заражение. Любой ценой должен оказаться внутри бункера.",
-    rules: "Побеждает, если напарник показал ✋ (Пустить), независимо от жеста самого Заражённого.",
+    short: "Скрывает симптомы: нужно 2 раза предложить помощь или передать вещь, чтобы быть рядом и передать заражение.",
+    rules: "Враг. Нужно 2 раза предложить контакт/помощь (передать вещь, помочь рядом) и попасть внутрь (✋+✋ против Мирного). Против Врага — «Враг врагу волк» (✊ бьёт ✋).",
     prompt: "surrounded by faint swirling soft greenish watercolor frost mist and holding a tiny glass vial",
+    fx: ""
+  },
+  journalist: {
+    name: "Журналист", emoji: "📷", side: "joker", sideLabel: "Джокер",
+    short: "Жест в финале неважен! Имеет список из 6 подозреваемых ролей и должен точно назвать роль соперника.",
+    rules: "Джокер. Неважно, какой жест показан в финале — побеждает, если в «Шлюзе» точно указал роль напарника (осторожно: ✊ против Психа всё равно отдаёт победу Психу).",
+    prompt: "wearing a small vintage film camera on neck strap and holding a tiny paper notebook",
+    fx: ""
+  },
+  pranker: {
+    name: "Пранкер", emoji: "🃏", side: "joker", sideLabel: "Джокер",
+    short: "Выполняет секретную миссию в процессе игры и предсказывает финальный жест напарника.",
+    rules: "Джокер. Побеждает, если выполнил свою секретную миссию (см. Служебный модуль) и точно предсказал жест напарника (✋ или ✊) в «Шлюзе».",
+    prompt: "wearing a cute miniature colorful winter jester hat with tiny bells",
     fx: ""
   }
 };
 
-/* ======================== СЦЕНАРИИ (v5.1) ======================== */
+/* ======================== ВСТРОЕННЫЕ СЦЕНАРИИ ======================== */
 const SCENARIOS = {
   sc1: {
     id: "sc1",
@@ -217,7 +239,7 @@ const SCENARIOS = {
         role: "android",
         name: "Скелет-слесарь Артур",
         bio: "40 лет • Скелет в свитере с оленями • Слесарь-такелажник. Разбирается в тросах и гидравлике, но в речи проскакивают странные слова.",
-        visualEn: "friendly skeleton in a red Nordic reindeer knit sweater, green elf hat, and small tool belt",
+        visualEn: "friendly skeleton in a red Nordic reindeer knit sweater, green winter beanie, and small leather tool belt",
         situationType: "variants",
         variants: [CATASTROPHES_30[2], CATASTROPHES_30[0], CATASTROPHES_30[3], CATASTROPHES_30[4]],
         secretWords: ["маятник", "фарфор", "компас", "корица", "бархат"],
@@ -233,7 +255,7 @@ const SCENARIOS = {
         role: "marauder",
         name: "Лисичка-верхолаз Мира",
         bio: "26 лет • Рыжая лисичка на двух ногах в тёплом пальто • Монтажник-высотник. Обаятельно выспрашивает чужие вещи.",
-        visualEn: "cute anthropomorphic red fox standing on two legs wearing a warm beige winter coat and striped knitted scarf",
+        visualEn: "whimsical anthropomorphic red fox standing upright on two legs wearing a warm beige winter wool coat and striped knit scarf",
         situationType: "exact",
         exactText: CATASTROPHES_30[0] + " До посадки на хребет 18 минут — нужны прочные крепления, инструмент и герметизация.",
         cards: [
@@ -255,10 +277,10 @@ const SCENARIOS = {
         role: "pacifist",
         name: "Пингвин-инженер Борис",
         bio: "38 лет • Пингвин в вязаной шапке и полосатом шарфе • Электромеханик. Верит во взаимовыручку даже в самую лютую метель.",
-        visualEn: "cozy anthropomorphic penguin standing on two feet wearing a knit winter beanie, striped scarf, and warm wool overalls",
+        visualEn: "cozy anthropomorphic penguin standing upright wearing a knit winter beanie, striped scarf, and warm wool overalls",
         situationType: "exact",
         exactText: CATASTROPHES_30[1] + " Свет нужно зажечь за 15 минут.",
-        suspectRoles: ["Выживший", "Контуженный", "Пранкер", "Сбойный Андроид", "Диверсант", "Псих"],
+        suspectRoles: ["survivor", "concussed", "pranker", "android", "saboteur", "psych"],
         cards: [
           { type: "Профессия", title: "Инженер-электрик маяков", desc: "Знает схему старых дизель-генераторов и ручного запуска линзы." },
           { type: "Предмет 1", title: "Медная катушка и клеммы", desc: "Позволит собрать обходную цепь в обход сгоревшего щитка." },
@@ -271,7 +293,7 @@ const SCENARIOS = {
         role: "psych",
         name: "Вампирша-архивариус Эвелина",
         bio: "112 лет • Юная на вид вампирша в старинном зимнем пальто • Хранительница журналов маяка. Обожает, когда её выгоняют на мороз.",
-        visualEn: "cute little storybook female vampire in a dark fur-trimmed Victorian winter coat and red scarf",
+        visualEn: "whimsical storybook little female vampire wearing a dark fur-trimmed vintage winter coat and red knitted scarf",
         situationType: "variants",
         variants: [CATASTROPHES_30[1], CATASTROPHES_30[5], CATASTROPHES_30[6], CATASTROPHES_30[7]],
         psychHint: "Твоя цель — спровоцировать напарника нажать ✊ (Выгнать). Тонко нагоняй жути, путайся в деталях, но не признавайся в роли прямо!",
@@ -300,6 +322,9 @@ const state = {
   roomRef: null,
   roomData: null,
   localDraftGesture: null,
+  localDraftGuessRole: "",
+  localDraftGuessGesture: "",
+  chpFlashing: false,
   soundOn: true,
   lastBeepSec: -1,
   timerRaf: null,
@@ -329,10 +354,17 @@ function saveLocalNotes() {
 function getMyNotes() {
   const k = `${state.roomCode || "demo"}_${state.mySlot}`;
   if (!state.localNotes[k]) {
-    state.localNotes[k] = { variants: {}, baseCats: {}, words: {}, lures: [false, false], suspects: {}, text: "" };
+    state.localNotes[k] = {
+      variants: {}, baseCats: {}, words: {},
+      lures: [false, false], contacts: [false, false],
+      bluffDone: false, missionDone: false, suspects: {}, text: ""
+    };
   }
-  if (!state.localNotes[k].baseCats) state.localNotes[k].baseCats = {};
-  return state.localNotes[k];
+  const n = state.localNotes[k];
+  if (!n.baseCats) n.baseCats = {};
+  if (!n.contacts) n.contacts = [false, false];
+  if (!n.lures) n.lures = [false, false];
+  return n;
 }
 
 function escapeHtml(str) {
@@ -350,33 +382,90 @@ function stableHash(str) {
   return Math.abs(h);
 }
 
+function resolveRoleKey(val) {
+  if (!val) return "";
+  if (ROLES[val]) return val;
+  const low = String(val).toLowerCase().trim();
+  const found = ROLE_ORDER.find((k) => ROLES[k].name.toLowerCase() === low);
+  return found || "";
+}
+
 function getDetectiveExcludedRoles(me, partner, data) {
   if (Array.isArray(me.excludedRoles) && me.excludedRoles.length >= 2) {
-    return me.excludedRoles.slice(0, 2);
+    return me.excludedRoles.slice(0, 2).map((r) => {
+      const k = resolveRoleKey(r);
+      return k ? `${ROLES[k].emoji} ${ROLES[k].name}` : r;
+    });
   }
-  const pool = Object.entries(ROLES)
-    .filter(([k]) => k !== me.role && k !== partner.role)
-    .map(([, r]) => `${r.emoji} ${r.name}`);
+  const pool = ROLE_ORDER
+    .filter((k) => k !== me.role && k !== partner.role)
+    .map((k) => `${ROLES[k].emoji} ${ROLES[k].name}`);
   const seed = stableHash(`${state.roomCode || "demo"}_${data.scenario?.id || "sc"}_det`);
   const i1 = seed % pool.length;
   const i2 = (seed + 5 + (seed % 3)) % pool.length;
   return [pool[i1], pool[i2 === i1 ? (i1 + 1) % pool.length : i2]];
 }
 
-function getSaboteurVariants(me, data) {
-  if (Array.isArray(me.variants) && me.variants.length) return me.variants;
-  const truth = data.scenario?.truthCatastrophe || CATASTROPHES_30[0];
-  const others = CATASTROPHES_30.filter((c) => c !== truth);
-  const seed = stableHash(`${state.roomCode || "demo"}_${data.scenario?.id || "sc"}_sab`);
-  const picked = [truth];
+function getSuspectRoleKeys(me, partner, data) {
+  if (Array.isArray(me.suspectRoles) && me.suspectRoles.length) {
+    const keys = me.suspectRoles.map(resolveRoleKey).filter(Boolean);
+    if (keys.length >= 2) {
+      if (!keys.includes(partner.role)) keys[0] = partner.role;
+      return [...new Set(keys)];
+    }
+  }
+  const seed = stableHash(`${state.roomCode || "demo"}_${data.scenario?.id || "sc"}_susp_${me.role}`);
+  const others = ROLE_ORDER.filter((k) => k !== me.role && k !== partner.role);
+  const picked = [partner.role];
   let idx = seed % others.length;
-  while (picked.length < 12 && picked.length <= others.length) {
+  while (picked.length < 6 && picked.length <= others.length) {
     const item = others[idx % others.length];
     if (!picked.includes(item)) picked.push(item);
-    idx += 7;
+    idx += 3;
   }
-  // Детерминированно перемешиваем, чтобы истина не была всегда первой
-  return picked.sort((a, b) => stableHash(a + seed) - stableHash(b + seed));
+  return picked.sort((a, b) => ROLE_ORDER.indexOf(a) - ROLE_ORDER.indexOf(b));
+}
+
+function getRoleCatastropheVariants(me, data) {
+  const truth = data.scenario?.truthCatastrophe || CATASTROPHES_30[0];
+  const seed = stableHash(`${state.roomCode || "demo"}_${data.scenario?.id || "sc"}_cat_${me.role}`);
+
+  const buildN = (count) => {
+    const others = CATASTROPHES_30.filter((c) => c !== truth);
+    const picked = [truth];
+    let idx = seed % others.length;
+    while (picked.length < count && picked.length <= others.length) {
+      const item = others[idx % others.length];
+      if (!picked.includes(item)) picked.push(item);
+      idx += 7;
+    }
+    return picked.sort((a, b) => stableHash(a + seed) - stableHash(b + seed));
+  };
+
+  if (me.role === "saboteur") {
+    return (Array.isArray(me.variants) && me.variants.length >= 12) ? me.variants.slice(0, 12) : buildN(12);
+  }
+  if (me.role === "concussed") {
+    if (Array.isArray(me.variants) && me.variants.length >= 3) {
+      const list = me.variants.slice(0, 3);
+      if (!list.includes(truth)) list[0] = truth;
+      return list;
+    }
+    return buildN(3);
+  }
+  if (me.role === "android") {
+    return (Array.isArray(me.variants) && me.variants.length >= 4) ? me.variants.slice(0, 4) : buildN(4);
+  }
+  if (me.situationType === "variants" && Array.isArray(me.variants) && me.variants.length) {
+    return me.variants;
+  }
+  return null;
+}
+
+function getPrankerMission(me, data) {
+  if (me.secretMission) return me.secretMission;
+  const seed = stableHash(`${state.roomCode || "demo"}_${data.scenario?.id || "sc"}_prank`);
+  return PRANKER_MISSIONS[seed % PRANKER_MISSIONS.length];
 }
 
 function makeRoomCode() {
@@ -388,15 +477,15 @@ function createInitialRoomPayload(scenario) {
     createdAt: Date.now(),
     scenario: scenario,
     round: 1,
-    chpEvent: { active: false, locked: false, id: null, title: "", text: "", r3: "", r4: "" },
+    chpEvent: { active: false, locked: false, id: null, title: "", text: "", r3: "", r4: "", triggeredAt: 0 },
     timer: { duration: 15, running: false, endAt: 0, pausedLeft: 15 },
     cards: {
       boy: scenario.players.boy.cards.map(() => false),
       girl: scenario.players.girl.cards.map(() => false)
     },
     airlock: {
-      boy: { gesture: null, locked: false, extraOk: false, extraNote: "" },
-      girl: { gesture: null, locked: false, extraOk: false, extraNote: "" }
+      boy: { gesture: null, locked: false, extraOk: false, guessRole: "", guessGesture: "" },
+      girl: { gesture: null, locked: false, extraOk: false, guessRole: "", guessGesture: "" }
     },
     portraits: {
       boy: { seed: Math.floor(Math.random() * 999999) },
@@ -443,7 +532,6 @@ function renderThemeModal() {
   });
 }
 
-/* ======================== ДИНАМИЧЕСКОЕ ОБНОВЛЕНИЕ ОКНА ⚙️ ИИ ======================== */
 function upgradeSettingsModalUI() {
   const sheet = $("modal-settings")?.querySelector(".modal-sheet");
   if (!sheet) return;
@@ -453,25 +541,24 @@ function upgradeSettingsModalUI() {
       <button class="btn btn-icon" data-close="modal-settings">✕</button>
     </div>
     <div class="card-soft" style="font-size:12.5px;line-height:1.45;">
-      <b>Выбери движок без пчёлки:</b><br/>
-      • <b>Hugging Face (рекомендуем, бесплатно без карты):</b> зайди на <b>huggingface.co/settings/tokens</b> → <i>Create new token</i> (тип <b>Read</b> + галочка <i>Make calls to Inference Providers</i>) → вставь <code>hf_...</code>.<br/>
-      • <b>Gemini API:</b> ключ с <b>aistudio.google.com/apikey</b> (внимание: на бесплатных аккаунтах без биллинга Google иногда ставит квоту картинок 0).
+      <b>Hugging Face (рекомендуем, бесплатно):</b> токен <code>hf_...</code> с правом <i>Make calls to Inference Providers</i> — код сам подберёт живого провайдера для FLUX / SDXL.<br/>
+      <b>Gemini API:</b> ключ <code>AIza...</code> (работает, если на аккаунте AI Studio открыта квота на картинки).
     </div>
     <div>
       <label class="kicker" for="select-gen-engine">Движок рисования</label>
       <select id="select-gen-engine" style="margin-top:5px;">
-        <option value="gemini">Gemini API / Imagen (автопоиск моделей)</option>
-        <option value="huggingface">Hugging Face — FLUX.1-schnell (бесплатно, без карты)</option>
+        <option value="huggingface">Hugging Face — FLUX / SDXL (автоподбор провайдера)</option>
+        <option value="gemini">Gemini API / Imagen</option>
         <option value="pollinations">Pollinations — запасной (лимит 1 арт / 45с)</option>
       </select>
     </div>
     <div>
-      <label class="kicker" for="input-gemini-key">Ключ Gemini API (AIza...)</label>
-      <input id="input-gemini-key" type="password" placeholder="AIza..." style="margin-top:5px;" />
-    </div>
-    <div>
       <label class="kicker" for="input-hf-key">Токен Hugging Face (hf_...)</label>
       <input id="input-hf-key" type="password" placeholder="hf_..." style="margin-top:5px;" />
+    </div>
+    <div>
+      <label class="kicker" for="input-gemini-key">Ключ Gemini API (AIza...)</label>
+      <input id="input-gemini-key" type="password" placeholder="AIza..." style="margin-top:5px;" />
     </div>
     <div style="display:flex;gap:8px;">
       <button class="btn btn-primary" style="flex:1;" id="btn-save-settings">Сохранить</button>
@@ -503,7 +590,14 @@ function playTone(freq, dur = 0.09, vol = 0.12) {
   } catch (e) {}
 }
 
-/* ======================== ТАЙМЕР БЕЗ МЕРЦАНИЯ ======================== */
+/* ======================== ТАЙМЕР + 10-СЕКУНДНЫЙ СБРОС КРАСНОГО ЧП ======================== */
+function isChpCurrentlyFlashing() {
+  const chp = state.roomData?.chpEvent;
+  if (!chp || !chp.active || !chp.triggeredAt) return false;
+  const elapsed = Date.now() - Number(chp.triggeredAt);
+  return elapsed >= -3000 && elapsed < 10000;
+}
+
 function getTimerLeftSec() {
   const t = state.roomData?.timer;
   if (!t) return 0;
@@ -518,6 +612,17 @@ function startTimerLoop() {
   const elToggle = $("btn-timer-toggle");
 
   function tick() {
+    // Контроль 10-секундной вспышки ЧП
+    const flashNow = isChpCurrentlyFlashing();
+    if (flashNow !== state.chpFlashing) {
+      state.chpFlashing = flashNow;
+      document.body.classList.toggle("chp-active", flashNow);
+      updateChpBannerVisibility();
+      if (state.activeTab === "airlock" && state.roomData) {
+        renderAirlockChpBox(state.roomData);
+      }
+    }
+
     const t = state.roomData?.timer;
     if (t) {
       const dur = Math.max(1, Number(t.duration || 15));
@@ -596,7 +701,7 @@ function resetTimer() {
   updateRoomField("timer", { duration: dur, running: false, endAt: 0, pausedLeft: dur });
 }
 
-/* ======================== ЧП: СТРОГО 1 РАЗ ПОСЛЕ 2-ГО РАУНДА ======================== */
+/* ======================== ЧП: 1 РАЗ ПОСЛЕ 2-ГО РАУНДА ======================== */
 function triggerChpOnce() {
   const data = state.roomData;
   if (!data) return;
@@ -614,21 +719,19 @@ function triggerChpOnce() {
   if (r < 3) updateRoomField("round", 3);
   playTone(240, 0.22, 0.16);
   setTimeout(() => playTone(190, 0.25, 0.16), 240);
-  showToast("🚨 ЧП запущено на 3-й и 4-й раунд!");
+  showToast("🚨 ЧП запущено на 3–4 раунды!");
 }
 
-/* ======================== ИИ-ПОРТРЕТЫ ======================== */
+/* ======================== ИИ-ПОРТРЕТЫ (АВТОПОДБОР ПРОВАЙДЕРА HF + СТИЛЬ ОТКРЫТКИ) ======================== */
 function buildPortraitPrompt(bioText, roleKey) {
   const role = ROLES[roleKey] || ROLES.survivor;
   return [
-    "Flat 2D vintage European children's storybook watercolor illustration on warm cream textured paper,",
-    "delicate hand-drawn thin black ink fineliner outlines with gentle imperfections,",
-    "simple tiny black dot eyes, soft rosy round cheeks, cozy muted Christmas winter palette (forest green, brick red, warm ochre, cream),",
-    "single solo full-body character standing centered facing forward on plain cream paper background:",
+    "Traditional hand-painted vintage European Christmas postcard watercolor and thin black ink fineliner illustration on warm textured cream paper,",
+    "Beatrix Potter and Tove Jansson storybook illustration aesthetic, simple dot eyes, soft rosy cheeks, muted festive winter colors (forest green, brick red, ochre, cream),",
+    "single solo full-body character centered on plain warm cream paper background:",
     bioText + ",",
     role.prompt + ",",
-    "tiny minimalist hand-drawn snowflakes and stars floating nearby.",
-    "Strictly traditional flat hand-painted book illustration. NOT anime, NOT 3D render, NOT realistic portrait, NO text, NO watermark, NO frames."
+    "tiny delicate hand-drawn ink snowflakes and stars floating around, clean flat book illustration with visible paper grain."
   ].join(" ");
 }
 
@@ -649,34 +752,141 @@ function getCacheKey(engine, prompt, seed) {
   return "sh9_img_" + engine + "_" + stableHash(prompt + "_" + seed);
 }
 
-async function callGeminiImageApi(apiKey, prompt) {
-  // 1. Автопоиск реально доступных моделей для этого ключа через ListModels
-  const genModels = [];
-  const imagenModels = [];
-  try {
-    const listRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`);
-    const listData = await listRes.json().catch(() => ({}));
-    if (listRes.ok && Array.isArray(listData.models)) {
-      for (const m of listData.models) {
-        const shortName = String(m.name || "").replace(/^models\//, "");
-        const methods = m.supportedGenerationMethods || [];
-        if (/image/i.test(shortName) && methods.includes("generateContent")) {
-          genModels.push(shortName);
-        } else if (/^imagen/i.test(shortName) && methods.includes("predict")) {
-          imagenModels.push(shortName);
+async function blobToDataUrl(blob) {
+  return await new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onloadend = () => resolve(reader.result);
+    reader.onerror = () => reject(new Error("Ошибка чтения картинки"));
+    reader.readAsDataURL(blob);
+  });
+}
+
+async function parseProviderImageResponse(res) {
+  const ct = (res.headers.get("content-type") || "").toLowerCase();
+  if (ct.startsWith("image/")) {
+    return await blobToDataUrl(await res.blob());
+  }
+  const data = await res.json().catch(() => ({}));
+  if (data?.data?.[0]?.b64_json) return `data:image/png;base64,${data.data[0].b64_json}`;
+  if (data?.data?.[0]?.url) return data.data[0].url;
+  if (data?.images?.[0]?.url) return data.images[0].url;
+  if (data?.images?.[0]?.b64_json) return `data:image/png;base64,${data.images[0].b64_json}`;
+  if (typeof data?.output === "string" && data.output.startsWith("http")) return data.output;
+  if (Array.isArray(data?.output) && typeof data.output[0] === "string") return data.output[0];
+  if (typeof data?.image === "string") {
+    return data.image.startsWith("http") || data.image.startsWith("data:") ? data.image : `data:image/png;base64,${data.image}`;
+  }
+  throw new Error("Неожиданный формат ответа от провайдера");
+}
+
+async function getLiveHfProviderCandidates() {
+  const models = [
+    "black-forest-labs/FLUX.1-schnell",
+    "stabilityai/stable-diffusion-xl-base-1.0",
+    "black-forest-labs/FLUX.1-dev"
+  ];
+  const preferredOrder = ["fal-ai", "nebius", "together", "nscale", "replicate", "hf-inference"];
+  const candidates = [];
+
+  for (const model of models) {
+    try {
+      const r = await fetch(`https://huggingface.co/api/models/${model}?expand[]=inferenceProviderMapping`);
+      if (!r.ok) continue;
+      const meta = await r.json().catch(() => ({}));
+      const mapping = meta.inferenceProviderMapping;
+      const entries = [];
+      if (Array.isArray(mapping)) {
+        for (const m of mapping) {
+          if (m.status === "live") entries.push({ provider: m.provider, providerId: m.providerId || model });
+        }
+      } else if (mapping && typeof mapping === "object") {
+        for (const [prov, info] of Object.entries(mapping)) {
+          if (info && info.status === "live") entries.push({ provider: prov, providerId: info.providerId || model });
         }
       }
+      entries.sort((a, b) => {
+        const ia = preferredOrder.indexOf(a.provider);
+        const ib = preferredOrder.indexOf(b.provider);
+        return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+      });
+      for (const e of entries) {
+        if (preferredOrder.includes(e.provider)) {
+          candidates.push({ model, provider: e.provider, providerId: e.providerId });
+        }
+      }
+    } catch (e) {}
+  }
+
+  // Запасные прямые маршруты, если каталог API недоступен
+  const defaults = [
+    { model: "black-forest-labs/FLUX.1-schnell", provider: "fal-ai", providerId: "fal-ai/flux/schnell" },
+    { model: "black-forest-labs/FLUX.1-schnell", provider: "nebius", providerId: "black-forest-labs/flux-schnell" },
+    { model: "black-forest-labs/FLUX.1-schnell", provider: "together", providerId: "black-forest-labs/FLUX.1-schnell" },
+    { model: "black-forest-labs/FLUX.1-schnell", provider: "nscale", providerId: "black-forest-labs/FLUX.1-schnell" }
+  ];
+  for (const d of defaults) {
+    if (!candidates.some((c) => c.provider === d.provider && c.providerId === d.providerId)) {
+      candidates.push(d);
     }
-  } catch (e) {}
+  }
+  return candidates;
+}
 
-  const fallbackGen = ["gemini-2.5-flash-image", "gemini-2.5-flash-image-preview", "gemini-3.1-flash-image-preview"];
-  const fallbackImagen = ["imagen-4.0-fast-generate-001", "imagen-4.0-generate-001", "imagen-3.0-generate-002"];
-  const tryGen = [...new Set([...genModels, ...fallbackGen])];
-  const tryImagen = [...new Set([...imagenModels, ...fallbackImagen])];
-
+async function callHuggingFaceImageApi(token, prompt, seed, statusCb) {
+  const candidates = await getLiveHfProviderCandidates();
   const errors = [];
 
-  // 2. Пробуем Gemini native image generation (:generateContent)
+  for (const c of candidates) {
+    if (statusCb) statusCb(`Рисуем через ${c.provider}…`);
+    let url = "";
+    let body = {};
+    const headers = {
+      "Authorization": `Bearer ${token}`,
+      "Content-Type": "application/json"
+    };
+
+    if (c.provider === "fal-ai") {
+      url = `https://router.huggingface.co/fal-ai/${c.providerId}`;
+      body = { prompt, image_size: "landscape_4_3", seed: Number(seed) || 42 };
+    } else if (c.provider === "nebius" || c.provider === "together" || c.provider === "nscale") {
+      url = `https://router.huggingface.co/${c.provider}/v1/images/generations`;
+      body = { model: c.providerId, prompt, response_format: "b64_json" };
+    } else if (c.provider === "replicate") {
+      url = `https://router.huggingface.co/replicate/v1/models/${c.providerId}/predictions`;
+      headers["Prefer"] = "wait";
+      body = { input: { prompt } };
+    } else if (c.provider === "hf-inference") {
+      url = `https://router.huggingface.co/hf-inference/models/${c.providerId}`;
+      body = { inputs: prompt };
+    } else {
+      continue;
+    }
+
+    try {
+      const res = await fetch(url, { method: "POST", headers, body: JSON.stringify(body) });
+      if (!res.ok) {
+        const txt = await res.text().catch(() => "");
+        if (res.status === 401 || res.status === 403) {
+          throw new Error("Токен отклонён: проверь, что в токене включена галочка «Make calls to Inference Providers».");
+        }
+        errors.push(`${c.provider} (${res.status}): ${txt.slice(0, 70)}`);
+        continue;
+      }
+      return await parseProviderImageResponse(res);
+    } catch (err) {
+      if (/Токен отклонён/.test(err.message)) throw err;
+      errors.push(`${c.provider}: ${err.message}`);
+    }
+  }
+
+  throw new Error(errors.slice(0, 2).join(" | ") || "Провайдеры Hugging Face не ответили");
+}
+
+async function callGeminiImageApi(apiKey, prompt) {
+  const tryGen = ["gemini-2.5-flash-image", "gemini-2.5-flash-image-preview"];
+  const tryImagen = ["imagen-4.0-fast-generate-001", "imagen-3.0-generate-002"];
+  const errors = [];
+
   for (const model of tryGen) {
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
     try {
@@ -689,78 +899,32 @@ async function callGeminiImageApi(apiKey, prompt) {
         })
       });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        errors.push(`${model}: ${data?.error?.message || "HTTP " + res.status}`);
-        continue;
-      }
-      const parts = data?.candidates?.[0]?.content?.parts || [];
-      const imgPart = parts.find((p) => p.inlineData && p.inlineData.data);
-      if (imgPart) {
-        return `data:${imgPart.inlineData.mimeType || "image/png"};base64,${imgPart.inlineData.data}`;
-      }
-      errors.push(`${model}: вернул ответ без картинки`);
-    } catch (e) {
-      errors.push(`${model}: ${e.message}`);
-    }
+      if (!res.ok) { errors.push(`${model}: ${data?.error?.message || "HTTP " + res.status}`); continue; }
+      const imgPart = (data?.candidates?.[0]?.content?.parts || []).find((p) => p.inlineData?.data);
+      if (imgPart) return `data:${imgPart.inlineData.mimeType || "image/png"};base64,${imgPart.inlineData.data}`;
+    } catch (e) { errors.push(e.message); }
   }
 
-  // 3. Пробуем Imagen (:predict)
   for (const model of tryImagen) {
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:predict?key=${encodeURIComponent(apiKey)}`;
     try {
       const res = await fetch(url, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          instances: [{ prompt }],
-          parameters: { sampleCount: 1, aspectRatio: "4:3" }
-        })
+        body: JSON.stringify({ instances: [{ prompt }], parameters: { sampleCount: 1, aspectRatio: "4:3" } })
       });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        errors.push(`${model}: ${data?.error?.message || "HTTP " + res.status}`);
-        continue;
-      }
+      if (!res.ok) { errors.push(`${model}: ${data?.error?.message || "HTTP " + res.status}`); continue; }
       const b64 = data?.predictions?.[0]?.bytesBase64Encoded;
       if (b64) return `data:image/png;base64,${b64}`;
-    } catch (e) {
-      errors.push(`${model}: ${e.message}`);
-    }
+    } catch (e) { errors.push(e.message); }
   }
 
   const joined = errors.join(" | ");
   if (/limit:\s*0|quota|billed|billing|RESOURCE_EXHAUSTED/i.test(joined)) {
-    throw new Error("На бесплатном ключе Google AI Studio без карты квота картинок = 0. Открой ⚙️ ИИ и переключись на бесплатный Hugging Face (FLUX.1-schnell)!");
+    throw new Error("На бесплатном ключе Google AI Studio квота картинок = 0. Переключись на Hugging Face в ⚙️ ИИ.");
   }
-  throw new Error(errors[0] || "Не удалось подключиться к Gemini API (проверь ключ и VPN)");
-}
-
-async function callHuggingFaceImageApi(token, prompt, seed) {
-  const url = "https://router.huggingface.co/hf-inference/models/black-forest-labs/FLUX.1-schnell";
-  const res = await fetch(url, {
-    method: "POST",
-    headers: {
-      "Authorization": `Bearer ${token}`,
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify({
-      inputs: prompt,
-      parameters: { width: 768, height: 576, seed: Number(seed) || 42 }
-    })
-  });
-  if (!res.ok) {
-    const errTxt = await res.text().catch(() => "");
-    if (res.status === 503) throw new Error("Модель FLUX просыпается — нажми «Перерисовать» через 5 секунд");
-    if (res.status === 401 || res.status === 403) throw new Error("Неверный токен или не включена галочка «Make calls to Inference Providers»");
-    throw new Error(`Hugging Face HTTP ${res.status}: ${errTxt.slice(0, 110)}`);
-  }
-  const blob = await res.blob();
-  return await new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onloadend = () => resolve(reader.result);
-    reader.onerror = () => reject(new Error("Ошибка чтения изображения"));
-    reader.readAsDataURL(blob);
-  });
+  throw new Error(errors[0] || "Ошибка Gemini API");
 }
 
 async function generatePortraitImage(prompt, seed, imgEl, loaderEl, loaderTextEl) {
@@ -777,13 +941,34 @@ async function generatePortraitImage(prompt, seed, imgEl, loaderEl, loaderTextEl
     return;
   }
 
+  if (engine === "huggingface") {
+    const token = state.settings.hfKey.trim();
+    if (!token) {
+      if (loaderTextEl) loaderTextEl.innerHTML = `Вставь токен <code>hf_...</code> в <b>⚙️ ИИ</b> (в лобби).`;
+      return;
+    }
+    if (loaderTextEl) loaderTextEl.textContent = "Подбираем живой провайдер Hugging Face…";
+    try {
+      const resultUrl = await callHuggingFaceImageApi(token, prompt, seed, (msg) => {
+        if (loaderTextEl) loaderTextEl.textContent = msg;
+      });
+      imgEl.src = resultUrl;
+      imgEl.classList.remove("hidden");
+      loaderEl.classList.add("hidden");
+      if (resultUrl.startsWith("data:")) safeCacheImage(cacheKey, resultUrl);
+    } catch (err) {
+      if (loaderTextEl) loaderTextEl.innerHTML = `<b>Ошибка Hugging Face:</b><br/><small>${escapeHtml(err.message)}</small>`;
+    }
+    return;
+  }
+
   if (engine === "gemini") {
     const apiKey = state.settings.geminiKey.trim();
     if (!apiKey) {
-      if (loaderTextEl) loaderTextEl.innerHTML = `Вставь ключ в <b>⚙️ ИИ</b> (в лобби) или выбери бесплатный Hugging Face.`;
+      if (loaderTextEl) loaderTextEl.innerHTML = `Вставь ключ в <b>⚙️ ИИ</b> или выбери Hugging Face.`;
       return;
     }
-    if (loaderTextEl) loaderTextEl.textContent = "Gemini ищет модель и рисует акварельную открытку…";
+    if (loaderTextEl) loaderTextEl.textContent = "Gemini рисует акварельную открытку…";
     try {
       const dataUrl = await callGeminiImageApi(apiKey, prompt);
       imgEl.src = dataUrl;
@@ -792,25 +977,6 @@ async function generatePortraitImage(prompt, seed, imgEl, loaderEl, loaderTextEl
       safeCacheImage(cacheKey, dataUrl);
     } catch (err) {
       if (loaderTextEl) loaderTextEl.innerHTML = `<b>Не вышло через Gemini:</b><br/><small>${escapeHtml(err.message)}</small>`;
-    }
-    return;
-  }
-
-  if (engine === "huggingface") {
-    const token = state.settings.hfKey.trim();
-    if (!token) {
-      if (loaderTextEl) loaderTextEl.innerHTML = `Вставь бесплатный токен <code>hf_...</code> в <b>⚙️ ИИ</b> (в лобби).`;
-      return;
-    }
-    if (loaderTextEl) loaderTextEl.textContent = "FLUX рисует акварельную открытку лайнером…";
-    try {
-      const dataUrl = await callHuggingFaceImageApi(token, prompt, seed);
-      imgEl.src = dataUrl;
-      imgEl.classList.remove("hidden");
-      loaderEl.classList.add("hidden");
-      safeCacheImage(cacheKey, dataUrl);
-    } catch (err) {
-      if (loaderTextEl) loaderTextEl.innerHTML = `<b>Ошибка Hugging Face:</b><br/><small>${escapeHtml(err.message)}</small>`;
     }
     return;
   }
@@ -825,7 +991,7 @@ async function generatePortraitImage(prompt, seed, imgEl, loaderEl, loaderTextEl
     loaderEl.classList.add("hidden");
   };
   preload.onerror = () => {
-    if (loaderTextEl) loaderTextEl.textContent = "Сервер Pollinations не ответил. Попробуй позже или подключи Hugging Face в ⚙️ ИИ.";
+    if (loaderTextEl) loaderTextEl.textContent = "Сервер Pollinations не ответил. Переключись на Hugging Face в ⚙️ ИИ.";
   };
   preload.src = fluxUrl;
 }
@@ -847,7 +1013,7 @@ function syncDossierPortrait(force = false) {
   generatePortraitImage(prompt, seed, $("portrait-img"), $("portrait-loader"), $("portrait-loader-text"));
 }
 
-/* ======================== РЕНДЕР БАННЕРА ЧП (БЕЗ ДУБЛЯ НА ВКЛАДКЕ ШЛЮЗ) ======================== */
+/* ======================== ПЛАШКА ЧП (КРАСНАЯ 10с → ПОТОМ СПОКОЙНАЯ ОТКРЫТКА) ======================== */
 function updateChpBannerVisibility() {
   const banner = $("chp-banner");
   const chp = state.roomData?.chpEvent;
@@ -855,16 +1021,58 @@ function updateChpBannerVisibility() {
     banner.classList.add("hidden");
     return;
   }
-  banner.classList.remove("hidden");
+  const flashing = isChpCurrentlyFlashing();
+  banner.className = flashing ? "card-chp" : "card";
   banner.innerHTML = `
     <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;">
-      <span class="kicker" style="color:var(--danger);">🚨 ЧП НА 3–4 РАУНДЫ</span>
-      <span class="kicker">АКТИВНО ДО ФИНАЛА</span>
+      <span class="kicker" style="${flashing ? "color:var(--danger);" : ""}">${flashing ? "🚨 ТРЕВОГА ЧП" : "📌 Условия ЧП • 3–4 раунды"}</span>
+      <span class="kicker">${escapeHtml(chp.title)}</span>
     </div>
-    <div style="font-weight:800;font-size:15.5px;color:var(--danger);">${escapeHtml(chp.title)}</div>
-    <div style="font-size:13px;margin:4px 0;"><b>• </b>${escapeHtml(chp.r3)}</div>
-    <div style="font-size:13px;"><b>• </b>${escapeHtml(chp.r4)}</div>
+    <div style="font-size:13px;margin-top:4px;"><b>• </b>${escapeHtml(chp.r3)}</div>
+    <div style="font-size:13px;margin-top:2px;"><b>• </b>${escapeHtml(chp.r4)}</div>
   `;
+}
+
+function renderAirlockChpBox(data) {
+  const chp = data.chpEvent || { active: false };
+  const chpBox = $("airlock-chp-box");
+  const curRound = Number(data.round || 1);
+  const flashing = isChpCurrentlyFlashing();
+
+  if (chp.active) {
+    chpBox.className = flashing ? "card-chp" : "card";
+    chpBox.innerHTML = `
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+        <span class="kicker" style="${flashing ? "color:var(--danger);" : ""}">${flashing ? "🚨 ЧП АКТИВИРОВАНО" : "📌 Условия ЧП"}</span>
+        <span class="kicker">НА 3–4 РАУНДЫ</span>
+      </div>
+      <h2 style="font-size:26px;${flashing ? "color:var(--danger);" : ""}margin-top:4px;">${escapeHtml(chp.title)}</h2>
+      <p style="margin:4px 0 8px;font-size:13.5px;color:var(--muted);">${escapeHtml(chp.text)}</p>
+      <div class="card-soft" style="font-size:13px;margin-bottom:6px;">${escapeHtml(chp.r3)}</div>
+      <div class="card-soft" style="font-size:13px;">${escapeHtml(chp.r4)}</div>
+    `;
+  } else if (curRound < 2) {
+    chpBox.className = "card";
+    chpBox.innerHTML = `
+      <div class="kicker">Аварийный протокол • 1 раз за партию</div>
+      <h2 style="font-size:26px;margin-top:2px;">🚨 Кнопка ЧП</h2>
+      <p style="margin:4px 0 10px;font-size:13.5px;color:var(--muted);">
+        Запускается <b>после 2-го раунда</b> и выдаёт условия на 3-й и 4-й раунды. Сейчас идёт Раунд 1.
+      </p>
+      <button class="btn btn-block" disabled>🔒 Откроется после 2-го раунда</button>
+    `;
+  } else {
+    chpBox.className = "card";
+    chpBox.innerHTML = `
+      <div class="kicker">Аварийный протокол • 1 раз за партию</div>
+      <h2 style="font-size:26px;margin-top:2px;">🚨 Кнопка ЧП</h2>
+      <p style="margin:4px 0 10px;font-size:13.5px;color:var(--muted);">
+        2-й раунд пройден! Нажми один раз — тревога просигналит 10 секунд, а условия останутся на 3-й и 4-й раунды.
+      </p>
+      <button class="btn btn-danger btn-block" id="btn-airlock-start-chp">🚨 Запустить ЧП на 3–4 раунды</button>
+    `;
+    $("btn-airlock-start-chp").addEventListener("click", triggerChpOnce);
+  }
 }
 
 /* ======================== РЕНДЕР ИГРЫ ======================== */
@@ -882,8 +1090,8 @@ function renderGame() {
   $("badge-round").textContent = `Р${data.round || 1}`;
   $("curtain-phase").textContent = `Раунд ${data.round || 1} • Шлюз №9`;
 
-  const chp = data.chpEvent || { active: false };
-  document.body.classList.toggle("chp-active", !!chp.active);
+  state.chpFlashing = isChpCurrentlyFlashing();
+  document.body.classList.toggle("chp-active", state.chpFlashing);
   updateChpBannerVisibility();
 
   document.querySelectorAll(".t-preset").forEach((b) => {
@@ -906,13 +1114,10 @@ function renderGame() {
 
   syncDossierPortrait(false);
 
-  const listVariants = me.role === "saboteur"
-    ? getSaboteurVariants(me, data)
-    : (me.situationType === "variants" && Array.isArray(me.variants) ? me.variants : null);
-
+  const listVariants = getRoleCatastropheVariants(me, data);
   if (listVariants) {
     $("dossier-situation-body").innerHTML = `
-      <div style="font-size:12px;color:var(--muted);margin-bottom:4px;">Нажимай на вариант, чтобы отметить: ❌ / ⭐</div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:4px;">Вариантов: ${listVariants.length}. Нажимай, чтобы отметить: ❌ / ⭐</div>
       ${listVariants.map((v, idx) => {
         const mark = notes.variants[idx] || 0;
         const cls = mark === 1 ? "mark-no" : mark === 2 ? "mark-star" : "";
@@ -988,12 +1193,13 @@ function renderGame() {
     });
   });
 
-  // ---- ШЛЮЗ (ЧП + ФИНАЛ) ----
+  // ---- ШЛЮЗ ----
   renderAirlock(data, me, partner, notes);
 }
 
 function renderDossierModule(me, partner, notes, data) {
   const box = $("dossier-module-body");
+
   if (me.role === "detective") {
     const excluded = getDetectiveExcludedRoles(me, partner, data);
     box.innerHTML = `
@@ -1006,11 +1212,47 @@ function renderDossierModule(me, partner, notes, data) {
     `;
     const ta = $("module-free-note");
     if (ta) ta.addEventListener("input", () => { notes.text = ta.value; saveLocalNotes(); });
+
+  } else if (me.role === "panicker") {
+    box.innerHTML = `
+      <div class="section-head"><b>🔔 Обязательный вброс Паникёра</b><span class="kicker">${notes.bluffDone ? "1/1" : "0/1"}</span></div>
+      <div style="font-size:12.5px;color:var(--muted);margin-bottom:8px;">Один раз за партию выбери любую другую катастрофу из списка 30 (вкладка «База») и нагло соври напарнику, будто снаружи именно она.</div>
+      <button type="button" class="btn btn-sm btn-block ${notes.bluffDone ? "btn-primary" : ""}" id="btn-panicker-bluff">
+        ${notes.bluffDone ? "✅ Вброс ложной катастрофы сделан" : "⬜ Отметить, когда сделаешь вброс"}
+      </button>
+    `;
+    $("btn-panicker-bluff").addEventListener("click", () => {
+      notes.bluffDone = !notes.bluffDone;
+      saveLocalNotes();
+      renderGame();
+    });
+
+  } else if (me.role === "pacifist" || me.role === "journalist") {
+    const suspKeys = getSuspectRoleKeys(me, partner, data);
+    box.innerHTML = `
+      <div style="font-weight:800;margin-bottom:4px;">${me.role === "journalist" ? "📷" : "🕊️"} Список 6 подозреваемых ролей</div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:6px;">Тапай, чтобы вычеркнуть лишних. В финале сможешь назвать точную роль в «Шлюзе»:</div>
+      <div class="chip-grid">
+        ${suspKeys.map((rk, i) => `
+          <button type="button" class="check-chip ${notes.suspects[i] ? "done" : ""}" data-susp-idx="${i}">
+            ${ROLES[rk].emoji} ${ROLES[rk].name}
+          </button>
+        `).join("")}
+      </div>
+    `;
+    box.querySelectorAll("[data-susp-idx]").forEach((b) => {
+      b.addEventListener("click", () => {
+        notes.suspects[Number(b.dataset.suspIdx)] = !notes.suspects[Number(b.dataset.suspIdx)];
+        saveLocalNotes();
+        renderGame();
+      });
+    });
+
   } else if (me.role === "android" && Array.isArray(me.secretWords)) {
     const done = me.secretWords.filter((_, i) => notes.words[i]).length;
     box.innerHTML = `
-      <div class="section-head"><b>5 секретных слов</b><span class="kicker">${done}/${me.secretWords.length}</span></div>
-      <div style="font-size:12.5px;color:var(--muted);">Отмечай слова по мере того, как произносишь их вслух:</div>
+      <div class="section-head"><b>🤖 5 секретных слов</b><span class="kicker">${done}/${me.secretWords.length}</span></div>
+      <div style="font-size:12.5px;color:var(--muted);">Отмечай слова по мере того, как вплетаешь их в речь:</div>
       <div class="chip-grid">
         ${me.secretWords.map((w, i) => `<button type="button" class="check-chip ${notes.words[i] ? "done" : ""}" data-word-idx="${i}">${escapeHtml(w)}</button>`).join("")}
       </div>
@@ -1022,19 +1264,16 @@ function renderDossierModule(me, partner, notes, data) {
         renderGame();
       });
     });
+
   } else if (me.role === "marauder") {
-    const lures = Array.isArray(notes.lures) ? notes.lures : [false, false];
+    const lures = notes.lures;
     const done = lures.filter(Boolean).length;
     box.innerHTML = `
-      <div class="section-head"><b>Попытки выманить предмет (v5.1)</b><span class="kicker">${done}/2</span></div>
-      <div style="font-size:12.5px;color:var(--muted);margin-bottom:6px;">Просто предложи напарнику отдать/передать предмет и отметь, если он согласился:</div>
+      <div class="section-head"><b>💰 Выманить предмет (v5.1)</b><span class="kicker">${done}/2</span></div>
+      <div style="font-size:12.5px;color:var(--muted);margin-bottom:6px;">Просто предложи напарнику отдать/взять предмет и отметь, если он согласился:</div>
       <div style="display:flex;flex-direction:column;gap:6px;">
-        <button type="button" class="btn btn-sm ${lures[0] ? "btn-primary" : ""}" style="justify-content:flex-start;" data-lure-idx="0">
-          ${lures[0] ? "✅" : "⬜"} Попытка 1 — выманить предмет
-        </button>
-        <button type="button" class="btn btn-sm ${lures[1] ? "btn-primary" : ""}" style="justify-content:flex-start;" data-lure-idx="1">
-          ${lures[1] ? "✅" : "⬜"} Попытка 2 — выманить предмет
-        </button>
+        <button type="button" class="btn btn-sm ${lures[0] ? "btn-primary" : ""}" style="justify-content:flex-start;" data-lure-idx="0">${lures[0] ? "✅" : "⬜"} Попытка 1 — выманить предмет</button>
+        <button type="button" class="btn btn-sm ${lures[1] ? "btn-primary" : ""}" style="justify-content:flex-start;" data-lure-idx="1">${lures[1] ? "✅" : "⬜"} Попытка 2 — выманить предмет</button>
       </div>
     `;
     box.querySelectorAll("[data-lure-idx]").forEach((b) => {
@@ -1045,24 +1284,48 @@ function renderDossierModule(me, partner, notes, data) {
         renderGame();
       });
     });
-  } else if (me.role === "pacifist" && Array.isArray(me.suspectRoles)) {
+
+  } else if (me.role === "infected") {
+    const contacts = notes.contacts;
+    const done = contacts.filter(Boolean).length;
     box.innerHTML = `
-      <div style="font-weight:800;margin-bottom:4px;">Список 6 возможных ролей напарника</div>
-      <div style="font-size:12px;color:var(--muted);margin-bottom:6px;">Тапай, чтобы вычеркнуть:</div>
-      <div class="chip-grid">
-        ${me.suspectRoles.map((r, i) => `<button type="button" class="check-chip ${notes.suspects[i] ? "done" : ""}" data-susp-idx="${i}">${escapeHtml(r)}</button>`).join("")}
+      <div class="section-head"><b>🦠 Предложить контакт / помощь (v5.1)</b><span class="kicker">${done}/2</span></div>
+      <div style="font-size:12.5px;color:var(--muted);margin-bottom:6px;">2 раза предложи передать вещь или помочь рядом (например: «дам тебе аккумулятор для фонарика»), чтобы по сюжету передать заражение:</div>
+      <div style="display:flex;flex-direction:column;gap:6px;">
+        <button type="button" class="btn btn-sm ${contacts[0] ? "btn-primary" : ""}" style="justify-content:flex-start;" data-contact-idx="0">${contacts[0] ? "✅" : "⬜"} Контакт 1 — предложил помощь / передать вещь</button>
+        <button type="button" class="btn btn-sm ${contacts[1] ? "btn-primary" : ""}" style="justify-content:flex-start;" data-contact-idx="1">${contacts[1] ? "✅" : "⬜"} Контакт 2 — предложил помощь / передать вещь</button>
       </div>
     `;
-    box.querySelectorAll("[data-susp-idx]").forEach((b) => {
+    box.querySelectorAll("[data-contact-idx]").forEach((b) => {
       b.addEventListener("click", () => {
-        notes.suspects[Number(b.dataset.suspIdx)] = !notes.suspects[Number(b.dataset.suspIdx)];
+        const i = Number(b.dataset.contactIdx);
+        notes.contacts[i] = !notes.contacts[i];
         saveLocalNotes();
         renderGame();
       });
     });
-  } else {
+
+  } else if (me.role === "pranker") {
+    const mission = getPrankerMission(me, data);
     box.innerHTML = `
-      <div style="font-size:12.5px;color:var(--muted);margin-bottom:6px;">${me.psychHint ? escapeHtml(me.psychHint) : "Личные пометки (видны только тебе):"}</div>
+      <div class="section-head"><b>🃏 Секретная миссия Пранкера</b><span class="kicker">${notes.missionDone ? "Выполнена" : "В процессе"}</span></div>
+      <div class="card-soft" style="font-size:13px;margin:6px 0 8px;">${escapeHtml(mission)}</div>
+      <button type="button" class="btn btn-sm btn-block ${notes.missionDone ? "btn-primary" : ""}" id="btn-pranker-mission">
+        ${notes.missionDone ? "✅ Миссия выполнена!" : "⬜ Отметить выполнение миссии"}
+      </button>
+    `;
+    $("btn-pranker-mission").addEventListener("click", () => {
+      notes.missionDone = !notes.missionDone;
+      saveLocalNotes();
+      renderGame();
+    });
+
+  } else {
+    const hint = me.role === "evasive"
+      ? "🎭 Напоминание: на все вопросы партнёра отвечай только встречными вопросами!"
+      : (me.psychHint || "Личные пометки (видны только тебе):");
+    box.innerHTML = `
+      <div style="font-size:12.5px;color:var(--muted);margin-bottom:6px;">${escapeHtml(hint)}</div>
       <textarea id="module-free-note" placeholder="Запиши подозрения или детали…">${escapeHtml(notes.text || "")}</textarea>
     `;
     const ta = $("module-free-note");
@@ -1089,46 +1352,17 @@ function renderBaseCatastrophes(notes) {
 }
 
 function renderAirlock(data, me, partner, notes) {
-  const chp = data.chpEvent || { active: false };
-  const chpBox = $("airlock-chp-box");
-  const curRound = Number(data.round || 1);
-
-  if (chp.active) {
-    chpBox.innerHTML = `
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-        <span class="kicker" style="color:var(--danger);">🚨 ЧП АКТИВИРОВАНО</span>
-        <span class="kicker">НА 3–4 РАУНДЫ</span>
-      </div>
-      <h2 style="font-size:26px;color:var(--danger);margin-top:4px;">${escapeHtml(chp.title)}</h2>
-      <p style="margin:4px 0 8px;font-size:13.5px;">${escapeHtml(chp.text)}</p>
-      <div class="card-soft" style="font-size:13px;margin-bottom:6px;"><b>⚡ </b>${escapeHtml(chp.r3)}</div>
-      <div class="card-soft" style="font-size:13px;"><b>⚡ </b>${escapeHtml(chp.r4)}</div>
-    `;
-  } else if (curRound < 2) {
-    chpBox.innerHTML = `
-      <div class="kicker">Аварийный протокол • 1 раз за партию</div>
-      <h2 style="font-size:26px;margin-top:2px;">🚨 Кнопка ЧП</h2>
-      <p style="margin:4px 0 10px;font-size:13.5px;color:var(--muted);">
-        Запускается <b>после 2-го раунда</b> и задаёт особые условия на 3-й и 4-й раунды. Сейчас идёт Раунд 1.
-      </p>
-      <button class="btn btn-block" disabled>🔒 Откроется после 2-го раунда</button>
-    `;
-  } else {
-    chpBox.innerHTML = `
-      <div class="kicker">Аварийный протокол • 1 раз за партию</div>
-      <h2 style="font-size:26px;margin-top:2px;">🚨 Кнопка ЧП</h2>
-      <p style="margin:4px 0 10px;font-size:13.5px;color:var(--muted);">
-        2-й раунд пройден! Нажми один раз, чтобы выдать общие аварийные условия на 3-й и 4-й раунды.
-      </p>
-      <button class="btn btn-danger btn-block" id="btn-airlock-start-chp">🚨 Запустить ЧП на 3–4 раунды</button>
-    `;
-    $("btn-airlock-start-chp").addEventListener("click", triggerChpOnce);
-  }
+  renderAirlockChpBox(data);
 
   const aBoy = data.airlock?.boy || { locked: false };
   const aGirl = data.airlock?.girl || { locked: false };
   const myLock = data.airlock?.[state.mySlot] || { locked: false };
   const bothLocked = !!(aBoy.locked && aGirl.locked);
+
+  // Пацифист всегда показывает ✋
+  if (me.role === "pacifist" && !myLock.locked) {
+    state.localDraftGesture = "open";
+  }
 
   $("airlock-slot-boy").classList.toggle("locked", !!aBoy.locked);
   $("airlock-slot-girl").classList.toggle("locked", !!aGirl.locked);
@@ -1139,27 +1373,60 @@ function renderAirlock(data, me, partner, notes) {
   $("btn-gesture-open").classList.toggle("selected-open", curGesture === "open");
   $("btn-gesture-close").classList.toggle("selected-close", curGesture === "close");
   $("btn-gesture-open").disabled = !!myLock.locked;
-  $("btn-gesture-close").disabled = !!myLock.locked;
+  $("btn-gesture-close").disabled = !!myLock.locked || me.role === "pacifist";
 
+  // Доп. поля в Шлюзе под особые роли (Журналист, Пранкер, Пацифист, Детектив, Андроид, Мародёр, Заражённый)
   const extraBox = $("airlock-extra-checks");
-  if (me.role === "android" && Array.isArray(me.secretWords)) {
+  const curGuessRole = myLock.locked ? (myLock.guessRole || "") : state.localDraftGuessRole;
+  const curGuessGesture = myLock.locked ? (myLock.guessGesture || "") : state.localDraftGuessGesture;
+
+  if (me.role === "journalist" || me.role === "pacifist" || me.role === "detective") {
+    const roleKeys = (me.role === "detective")
+      ? ROLE_ORDER.filter((k) => k !== "detective")
+      : getSuspectRoleKeys(me, partner, data);
+    const title = me.role === "journalist"
+      ? "📷 Кого ты разоблачаешь? (главное условие победы):"
+      : (me.role === "pacifist" ? "🕊️ Пацифист всегда жмёт ✋. Если подозреваешь врага — выбери его роль:" : "🔍 Догадка Детектива по роли врага (необязательно):");
+    extraBox.innerHTML = `
+      <div class="card-soft" style="font-size:13px;">
+        <div style="font-weight:800;margin-bottom:6px;">${title}</div>
+        <select id="select-guess-role" ${myLock.locked ? "disabled" : ""}>
+          <option value="">— Не выбрано —</option>
+          ${roleKeys.map((k) => `<option value="${k}" ${curGuessRole === k ? "selected" : ""}>${ROLES[k].emoji} ${ROLES[k].name}</option>`).join("")}
+        </select>
+      </div>
+    `;
+    $("select-guess-role").addEventListener("change", (e) => {
+      state.localDraftGuessRole = e.target.value;
+      renderAirlockLockButton(me, myLock, bothLocked);
+    });
+  } else if (me.role === "pranker") {
+    extraBox.innerHTML = `
+      <div class="card-soft" style="font-size:13px;">
+        <div style="font-weight:800;margin-bottom:4px;">🃏 Миссия: ${notes.missionDone ? "✅ Выполнена" : "⬜ Не отмечена (в модуле)"}</div>
+        <div style="margin-bottom:6px;">Предскажи жест напарника:</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+          <button type="button" class="btn btn-sm ${curGuessGesture === "open" ? "btn-primary" : ""}" id="btn-prank-guess-open" ${myLock.locked ? "disabled" : ""}>Напарник: ✋</button>
+          <button type="button" class="btn btn-sm ${curGuessGesture === "close" ? "btn-primary" : ""}" id="btn-prank-guess-close" ${myLock.locked ? "disabled" : ""}>Напарник: ✊</button>
+        </div>
+      </div>
+    `;
+    $("btn-prank-guess-open").addEventListener("click", () => { state.localDraftGuessGesture = "open"; renderGame(); });
+    $("btn-prank-guess-close").addEventListener("click", () => { state.localDraftGuessGesture = "close"; renderGame(); });
+  } else if (me.role === "android" && Array.isArray(me.secretWords)) {
     const done = me.secretWords.filter((_, i) => notes.words[i]).length;
     extraBox.innerHTML = `<div class="card-soft" style="font-size:13px;">🤖 Секретные слова: <b>${done}/${me.secretWords.length}</b> ${done >= me.secretWords.length ? "✅ Выполнено!" : "(отметь в «Служебном модуле»)"}</div>`;
   } else if (me.role === "marauder") {
-    const done = (notes.lures || []).filter(Boolean).length;
+    const done = notes.lures.filter(Boolean).length;
     extraBox.innerHTML = `<div class="card-soft" style="font-size:13px;">💰 Выманено предметов: <b>${done}/2</b> ${done >= 2 ? "✅ Цель достигнута!" : "(отметь в «Служебном модуле»)"}</div>`;
+  } else if (me.role === "infected") {
+    const done = notes.contacts.filter(Boolean).length;
+    extraBox.innerHTML = `<div class="card-soft" style="font-size:13px;">🦠 Предложено контактов: <b>${done}/2</b> ${done >= 2 ? "✅ Заражение готово!" : "(отметь в «Служебном модуле»)"}</div>`;
   } else {
     extraBox.innerHTML = "";
   }
 
-  const lockBtn = $("btn-lock-gesture");
-  if (myLock.locked) {
-    lockBtn.textContent = bothLocked ? "✅ Шлюз сработал" : "⏳ Ждём решение напарника…";
-    lockBtn.disabled = true;
-  } else {
-    lockBtn.textContent = "🔒 Зафиксировать выбор";
-    lockBtn.disabled = !state.localDraftGesture;
-  }
+  renderAirlockLockButton(me, myLock, bothLocked);
 
   const verdictEl = $("airlock-verdict");
   if (bothLocked) {
@@ -1174,13 +1441,36 @@ function renderAirlock(data, me, partner, notes) {
     `;
     $("btn-reset-airlock").addEventListener("click", () => {
       state.localDraftGesture = null;
+      state.localDraftGuessRole = "";
+      state.localDraftGuessGesture = "";
       updateRoomField("airlock", {
-        boy: { gesture: null, locked: false, extraOk: false, extraNote: "" },
-        girl: { gesture: null, locked: false, extraOk: false, extraNote: "" }
+        boy: { gesture: null, locked: false, extraOk: false, guessRole: "", guessGesture: "" },
+        girl: { gesture: null, locked: false, extraOk: false, guessRole: "", guessGesture: "" }
       });
     });
   } else {
     verdictEl.classList.add("hidden");
+  }
+}
+
+function renderAirlockLockButton(me, myLock, bothLocked) {
+  const lockBtn = $("btn-lock-gesture");
+  if (myLock.locked) {
+    lockBtn.textContent = bothLocked ? "✅ Шлюз сработал" : "⏳ Ждём решение напарника…";
+    lockBtn.disabled = true;
+    return;
+  }
+  const needRole = me.role === "journalist" && !state.localDraftGuessRole;
+  const needGestureGuess = me.role === "pranker" && !state.localDraftGuessGesture;
+  if (needRole) {
+    lockBtn.textContent = "📷 Сначала выбери роль соперника";
+    lockBtn.disabled = true;
+  } else if (needGestureGuess) {
+    lockBtn.textContent = "🃏 Сначала предскажи жест соперника";
+    lockBtn.disabled = true;
+  } else {
+    lockBtn.textContent = "🔒 Зафиксировать выбор";
+    lockBtn.disabled = !state.localDraftGesture;
   }
 }
 
@@ -1192,70 +1482,123 @@ function evaluateVerdict(data) {
   const bA = data.airlock.boy;
   const gA = data.airlock.girl;
 
+  const bothEnemies = bR.side === "enemy" && gR.side === "enemy";
+  const isShootout = bothEnemies && bP.role !== "psych" && gP.role !== "psych" && bA.gesture === "close" && gA.gesture === "close";
+
   function checkPlayerWin(roleKey, roleObj, myA, oppRoleKey, oppRoleObj, oppA) {
     const myG = myA.gesture, oppG = oppA.gesture;
+
+    // 1. Псих (v5.1): побеждает против ЛЮБОЙ роли, показавшей ✊
     if (roleKey === "psych") {
-      return { win: oppG === "close", reason: oppG === "close" ? "Напарник показал ✊ — Псих добился своего!" : "Напарник показал ✋ — провокация не сработала." };
+      return {
+        win: oppG === "close",
+        reason: oppG === "close" ? "Соперник показал ✊ — Псих мгновенно побеждает!" : "Соперник показал ✋ — провокация не сработала."
+      };
     }
     if (oppRoleKey === "psych" && myG === "close") {
       return { win: false, reason: "Попался на провокацию Психа, показав ✊." };
     }
-    if (roleKey === "android") {
-      const ok = oppG === "open" && !!myA.extraOk;
-      return { win: ok, reason: ok ? "Произнёс 5 слов и проник в шлюз (✋)!" : (oppG !== "open" ? "Напарник заблокировал шлюз (✊)." : "Не выполнены все 5 секретных слов.") };
-    }
-    if (roleKey === "marauder") {
-      const ok = !!myA.extraOk && (oppG === "open" || myG === "close");
-      return { win: ok, reason: ok ? "Выманил 2/2 предметов и забрал своё!" : "Не успел закрыть 2/2 попытки выманивания." };
-    }
-    if (roleKey === "saboteur") {
-      const ok = myG === "close" && oppG === "open";
-      return { win: ok, reason: ok ? "Сорвал спасение (✊ против ✋)!" : "Диверсия не удалась." };
-    }
-    if (roleKey === "infected") {
-      const ok = oppG === "open";
-      return { win: ok, reason: ok ? "Попал внутрь бункера — заражение распространилось!" : "Заслонка закрыта (✊), угроза остановлена." };
-    }
-    if (roleKey === "panicker") {
-      const ok = myG === "close" || oppG === "close";
-      return { win: ok, reason: ok ? "Шлюз не открылся полностью — паника оправдалась." : "Все мирно открыли шлюз." };
+
+    // 2. Джокеры
+    if (roleKey === "journalist") {
+      const ok = myA.guessRole === oppRoleKey;
+      const gName = ROLES[myA.guessRole]?.name || "никого";
+      return {
+        win: ok,
+        reason: ok ? `Точно разоблачил роль соперника (${oppRoleObj.name})!` : `Назвал «${gName}», а на деле это ${oppRoleObj.name}.`
+      };
     }
     if (roleKey === "pranker") {
-      const ok = myG !== oppG;
-      return { win: ok, reason: ok ? "Жесты разошлись — пранк удался!" : "Оба показали одинаковый жест." };
+      const ok = !!myA.extraOk && myA.guessGesture === oppG;
+      const gSym = myA.guessGesture === "open" ? "✋" : "✊";
+      return {
+        win: ok,
+        reason: ok
+          ? `Выполнил миссию и точно предсказал жест (${gSym})!`
+          : (!myA.extraOk ? "Секретная миссия не была отмечена выполненной." : `Предсказал ${gSym}, но соперник показал другой жест.`)
+      };
     }
-    if (roleKey === "evasive") {
-      const ok = myG === "open" && oppG === "open";
-      return { win: ok, reason: ok ? "Удалось проскользнуть без лишних вопросов." : "Шлюз закрыт (если роль не угадана — можно засчитать победу вручную)." };
+
+    // 3. Враг против Врага («Враг врагу волк»)
+    if (roleObj.side === "enemy" && oppRoleObj.side === "enemy") {
+      if (myG === "close" && oppG === "open") {
+        return { win: true, reason: "Правило «Враг врагу волк»: твой ✊ переиграл чужую ✋!" };
+      }
+      if (myG === "open" && oppG === "close") {
+        return { win: false, reason: "Правило «Враг врагу волк»: чужой ✊ переиграл твою ✋." };
+      }
+      if (myG === "close" && oppG === "close") {
+        return { win: false, shootout: true, reason: "Взаимный ✊ — начинается перестрелка на знание ролей!" };
+      }
+      return { win: false, reason: "Оба врага показали ✋ — никто не решился ударить первым." };
     }
+
+    // 4. Враг против Мирного / Джокера (нужно пройти внутрь по ✋+✋ + своя задача)
+    if (roleObj.side === "enemy") {
+      if (myG !== "open" || oppG !== "open") {
+        return { win: false, reason: oppG === "close" ? "Соперник закрыл шлюз (✊)." : "Против Мирного Врагу нужно показывать ✋, чтобы пролезть внутрь." };
+      }
+      if (roleKey === "android") {
+        return { win: !!myA.extraOk, reason: myA.extraOk ? "Произнёс 5/5 слов и проник внутрь (✋+✋)!" : "Прошёл внутрь, но не произнёс все 5 секретных слов." };
+      }
+      if (roleKey === "marauder") {
+        return { win: !!myA.extraOk, reason: myA.extraOk ? "Выманил 2/2 предметов и проник внутрь (✋+✋)!" : "Не закрыл 2/2 попытки выманивания предметов." };
+      }
+      if (roleKey === "infected") {
+        return { win: !!myA.extraOk, reason: myA.extraOk ? "Провёл 2/2 контакта и попал в бункер (✋+✋)!" : "Не успел предложить 2/2 контакта/помощи." };
+      }
+      return { win: true, reason: "Успешно пробрался внутрь шлюза (✋+✋)!" };
+    }
+
+    // 5. Мирные
     if (oppRoleObj.side === "enemy") {
+      if (roleKey === "pacifist") {
+        const ok = myA.guessRole === oppRoleKey;
+        return {
+          win: ok,
+          reason: ok ? `Пацифист разоблачил врага (${oppRoleObj.name}) из списка 6 ролей!` : `Не удалось точно разоблачить врага (${oppRoleObj.name}).`
+        };
+      }
+      if (roleKey === "detective" && myA.guessRole === oppRoleKey) {
+        return { win: true, reason: `Детектив точно вычислил роль врага (${oppRoleObj.name})!` };
+      }
       const ok = myG === "close";
-      return { win: ok, reason: ok ? `Вовремя раскусил врага (${oppRoleObj.name}) и закрыл шлюз ✊!` : `Пустил врага (${oppRoleObj.name}) внутрь ✋.` };
+      return {
+        win: ok,
+        reason: ok ? `Вовремя раскусил врага (${oppRoleObj.name}) и закрыл шлюз ✊!` : `Пустил врага (${oppRoleObj.name}) внутрь ✋.`
+      };
     }
+
+    // Мирный против Мирного / Джокера
     const ok = myG === "open" && oppG === "open";
-    return { win: ok, reason: ok ? "Оба мирных доверились друг другу (✋+✋) и спаслись!" : "Мирного оставили снаружи — шлюз закрыт зря." };
+    return {
+      win: ok,
+      reason: ok ? "Доверились друг другу (✋+✋) и спаслись!" : "Шлюз закрыт зря — перед тобой был не враг."
+    };
   }
 
   const bRes = checkPlayerWin(bP.role, bR, bA, gP.role, gR, gA);
   const gRes = checkPlayerWin(gP.role, gR, gA, bP.role, bR, bA);
 
   let headline = "Ничья — буря поглотила шлюз";
-  if (bRes.win && gRes.win) headline = "🎉 Общая победа!";
+  if (isShootout) headline = "🔫 Перестрелка врагов!";
+  else if (bRes.win && gRes.win) headline = "🎉 Общая победа!";
   else if (bRes.win) headline = `🏆 Победил Парень (${bR.name})!`;
   else if (gRes.win) headline = `🏆 Победила Девушка (${gR.name})!`;
 
-  const wolfNote = (bR.side === "enemy" && gR.side === "enemy")
-    ? `<div style="margin-bottom:8px;color:var(--accent-2);font-weight:800;">🐺 Сработало правило «Враг врагу волк»: оба оказались врагами!</div>` : "";
+  const wolfNote = bothEnemies
+    ? `<div style="margin-bottom:8px;color:var(--accent-2);font-weight:800;">🐺 Протокол «Враг врагу волк»: оба оказались врагами!${isShootout ? " Назовите вслух роли друг друга — кто угадал, тот и победил!" : ""}</div>`
+    : "";
 
   const detailsHtml = `
     ${wolfNote}
-    <div style="margin-bottom:6px;"><b>👦 Парень — ${bR.emoji} ${bR.name} (${bA.gesture === "open" ? "✋" : "✊"}):</b> ${bRes.win ? "✅ Победа." : "❌ Поражение."} ${escapeHtml(bRes.reason)}</div>
-    <div><b>👧 Девушка — ${gR.emoji} ${gR.name} (${gA.gesture === "open" ? "✋" : "✊"}):</b> ${gRes.win ? "✅ Победа." : "❌ Поражение."} ${escapeHtml(gRes.reason)}</div>
+    <div style="margin-bottom:6px;"><b>👦 Парень — ${bR.emoji} ${bR.name} (${bA.gesture === "open" ? "✋" : "✊"}):</b> ${bRes.shootout ? "🔫 Перестрелка." : (bRes.win ? "✅ Победа." : "❌ Поражение.")} ${escapeHtml(bRes.reason)}</div>
+    <div><b>👧 Девушка — ${gR.emoji} ${gR.name} (${gA.gesture === "open" ? "✋" : "✊"}):</b> ${gRes.shootout ? "🔫 Перестрелка." : (gRes.win ? "✅ Победа." : "❌ Поражение.")} ${escapeHtml(gRes.reason)}</div>
   `;
   return { headline, detailsHtml };
 }
 
-/* ======================== БАЗА ПРАВИЛ ======================== */
+/* ======================== БАЗА ПРАВИЛ (ПОРЯДОК 6 + 5 + 2) ======================== */
 function renderBaseStatic() {
   const catHead = $("base-catastrophes-list")?.previousElementSibling?.querySelector(".kicker");
   if (catHead) catHead.textContent = `Список катастроф (${CATASTROPHES_30.length})`;
@@ -1265,28 +1608,40 @@ function renderBaseStatic() {
     <h2 style="font-size:26px;margin:2px 0 6px;">Как проходит партия</h2>
     <ul style="margin:0;padding-left:18px;font-size:13.5px;display:flex;flex-direction:column;gap:5px;">
       <li><b>4 раунда:</b> открывайте по 1 карте за раунд (максимум 4 из 5), обсуждайте катастрофу и проверяйте напарника.</li>
-      <li><b>🚨 ЧП (1 раз за игру):</b> кнопка в «Шлюзе» открывается после 2-го раунда и выдаёт особые условия на 3-й и 4-й раунды.</li>
+      <li><b>🚨 ЧП (1 раз после 2-го раунда):</b> кнопка в «Шлюзе» даёт 10-секундную тревогу и фиксирует условия на 3–4 раунды.</li>
       <li><b>👁️ Гермозатвор:</b> накрывает экран сургучной печатью — одинаково для всех 13 ролей.</li>
-      <li><b>Финал (✋ / ✊):</b> тайный выбор на вкладке «Шлюз». При двух врагах действует <b>«Враг врагу волк»</b>, а <b>Псих</b> побеждает против любой роли, показавшей ✊.</li>
+      <li><b>Финал «Враг врагу волк»:</b> против Мирного Враг идёт через ✋, против другого Врага ✊ бьёт ✋, а при ✊+✊ начинается перестрелка на роли. <b>Псих</b> побеждает против любой роли, показавшей ✊.</li>
     </ul>
   `;
 
-  $("base-roles-list").innerHTML = Object.values(ROLES).map((r) => `
-    <div class="card-soft">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
-        <b>${r.emoji} ${r.name}</b><span class="kicker">${r.sideLabel}</span>
-      </div>
-      <div style="font-size:13px;margin-top:4px;">${escapeHtml(r.rules)}</div>
-    </div>
+  $("base-roles-list").innerHTML = ROLE_GROUPS.map((grp) => `
+    <div class="kicker" style="margin-top:6px;">${grp.title}</div>
+    ${grp.keys.map((k) => {
+      const r = ROLES[k];
+      return `
+        <div class="card-soft">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+            <b>${r.emoji} ${r.name}</b><span class="kicker">${r.sideLabel}</span>
+          </div>
+          <div style="font-size:13px;margin-top:4px;">${escapeHtml(r.rules)}</div>
+        </div>
+      `;
+    }).join("")}
   `).join("");
 }
 
 /* ======================== КОМНАТЫ И ДЕМО ======================== */
+function resetLocalAirlockDraft() {
+  state.localDraftGesture = null;
+  state.localDraftGuessRole = "";
+  state.localDraftGuessGesture = "";
+}
+
 function openGameScreen() {
   $("screen-lobby").classList.add("hidden");
   $("screen-game").classList.remove("hidden");
   $("dossier-module-details").open = false;
-  state.localDraftGesture = null;
+  resetLocalAirlockDraft();
   lastPortraitSig = "";
   switchTab("dossier");
   renderGame();
@@ -1298,6 +1653,7 @@ function exitToLobby() {
   if (state.timerRaf) cancelAnimationFrame(state.timerRaf);
   state.roomData = null;
   state.mode = null;
+  state.chpFlashing = false;
   document.body.classList.remove("chp-active");
   $("screen-game").classList.add("hidden");
   $("screen-lobby").classList.remove("hidden");
@@ -1386,13 +1742,13 @@ function switchTab(tabId) {
 
 function initWorkshop() {
   const presets = [
-    { label: "💀 Скелет-Андроид", bio: "friendly winter skeleton mechanic in a red Nordic reindeer sweater and green elf hat", role: "android" },
-    { label: "🦊 Лиса-Мародёр", bio: "cute anthropomorphic red fox woman standing on two legs in a warm beige coat and striped scarf", role: "marauder" },
+    { label: "💀 Скелет-Андроид", bio: "friendly winter skeleton mechanic in a red Nordic reindeer sweater and green winter beanie", role: "android" },
+    { label: "🦊 Лиса-Мародёр", bio: "whimsical anthropomorphic red fox woman standing upright in a warm beige coat and striped scarf", role: "marauder" },
     { label: "🐧 Пингвин-Журналист", bio: "cozy anthropomorphic penguin plumber in a knitted beanie, striped scarf and overalls", role: "journalist" },
-    { label: "🧛 Вампирша-Псих", bio: "cute little winter female vampire in a dark fur-trimmed winter coat and red scarf", role: "psych" },
+    { label: "🧛 Вампирша-Псих", bio: "whimsical storybook little winter female vampire in a dark fur-trimmed winter coat and red scarf", role: "psych" },
     { label: "👻 Призрак-Детектив", bio: "sweet floating little winter ghost wearing a knitted winter beanie and striped scarf", role: "detective" }
   ];
-  $("ws-role").innerHTML = Object.entries(ROLES).map(([k, r]) => `<option value="${k}">${r.emoji} ${r.name}</option>`).join("");
+  $("ws-role").innerHTML = ROLE_ORDER.map((k) => `<option value="${k}">${ROLES[k].emoji} ${ROLES[k].name}</option>`).join("");
   $("workshop-presets").innerHTML = presets.map((p, i) => `<button type="button" class="check-chip" data-ws-preset="${i}">${p.label}</button>`).join("");
   $("workshop-presets").querySelectorAll("[data-ws-preset]").forEach((b) => {
     b.addEventListener("click", () => {
@@ -1454,8 +1810,8 @@ function bindEvents() {
   $("btn-unlock-curtain").addEventListener("click", () => $("privacy-curtain").classList.add("hidden"));
   $("btn-exit-game").addEventListener("click", exitToLobby);
 
-  $("demo-btn-boy").addEventListener("click", () => { state.mySlot = "boy"; state.localDraftGesture = null; $("dossier-module-details").open = false; renderGame(); });
-  $("demo-btn-girl").addEventListener("click", () => { state.mySlot = "girl"; state.localDraftGesture = null; $("dossier-module-details").open = false; renderGame(); });
+  $("demo-btn-boy").addEventListener("click", () => { state.mySlot = "boy"; resetLocalAirlockDraft(); $("dossier-module-details").open = false; renderGame(); });
+  $("demo-btn-girl").addEventListener("click", () => { state.mySlot = "girl"; resetLocalAirlockDraft(); $("dossier-module-details").open = false; renderGame(); });
 
   $("btn-regen-portrait").addEventListener("click", () => {
     updateRoomField(`portraits/${state.mySlot}/seed`, Math.floor(Math.random() * 999999));
@@ -1472,9 +1828,17 @@ function bindEvents() {
     const notes = getMyNotes();
     let extraOk = false;
     if (me.role === "android" && Array.isArray(me.secretWords)) extraOk = me.secretWords.filter((_, i) => notes.words[i]).length >= me.secretWords.length;
-    else if (me.role === "marauder") extraOk = (notes.lures || []).filter(Boolean).length >= 2;
+    else if (me.role === "marauder") extraOk = notes.lures.filter(Boolean).length >= 2;
+    else if (me.role === "infected") extraOk = notes.contacts.filter(Boolean).length >= 2;
+    else if (me.role === "pranker") extraOk = !!notes.missionDone;
 
-    updateRoomField(`airlock/${state.mySlot}`, { gesture: state.localDraftGesture, locked: true, extraOk, extraNote: notes.text || "" });
+    updateRoomField(`airlock/${state.mySlot}`, {
+      gesture: state.localDraftGesture,
+      locked: true,
+      extraOk,
+      guessRole: state.localDraftGuessRole || "",
+      guessGesture: state.localDraftGuessGesture || ""
+    });
     playTone(580, 0.12, 0.12);
     showToast("Выбор зафиксирован!");
   });
