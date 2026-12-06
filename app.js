@@ -1,5 +1,5 @@
 /* ============================================================================
-   ШЛЮЗ №9: МУЛЬТИВСЕЛЕННАЯ (v5.1) — ЛОГИКА, FIREBASE, ЧП-СОБЫТИЯ И ИИ-АРТ
+   ШЛЮЗ №9: МУЛЬТИВСЕЛЕННАЯ (v5.1) — 30 КАТАСТРОФ, ДЕТЕКТИВ, ЧП 3-4 РАУНДА, ИИ
    ============================================================================ */
 
 const firebaseConfig = {
@@ -31,8 +31,8 @@ const THEMES = [
   { id: "lab", name: "🧪 Лаборатория", sub: "Светлая база", colors: ["#f4f7fb", "#0f766e", "#dc2626"] }
 ];
 
-/* ======================== СПИСОК 12 КАТАСТРОФ ======================== */
-const CATASTROPHES_12 = [
+/* ======================== ПОЛНЫЙ СПИСОК 30 КАТАСТРОФ ======================== */
+const CATASTROPHES_30 = [
   "Разгерметизация гондолы дирижабля на высоте 4 км во время ледяного шторма.",
   "Магнитная буря вывела из строя генератор северного маяка, к скалам идёт грузовой паром.",
   "Обвал свода подземной станции метро из-за прорыва ледяных грунтовых вод.",
@@ -44,59 +44,70 @@ const CATASTROPHES_12 = [
   "Разлив токсичных реагентов в старой оранжерее под стеклянным куполом.",
   "Затопление нижних ярусов плавучего дока во время штормового прилива.",
   "Пожар в кабельной шахте телебашни — лифт и связь отрезаны дымом.",
-  "Сбой герметизации подводной исследовательской станции на глубине 120 метров."
+  "Сбой герметизации подводной исследовательской станции на глубине 120 метров.",
+  "Трещина в плотине горной ГЭС — вода стремительно подступает к машинному залу.",
+  "Смерч сорвал крышу старого авиаангара, внутри повреждены топливные баки.",
+  "Извержение подлёдного гейзера накрыло геотермальную станцию облаком серного пара.",
+  "Заражение системы вентиляции спорами редкого морозостойкого грибка в архиве.",
+  "Отказ тормозной системы фуникулёра, зависшего над ущельем в сильный ветер.",
+  "Прорыв магистрального паропровода под зданием старого театра — выходы заблокированы кипятком.",
+  "Столкновение метеозонда с антенной арктической радиовышки — потеряна связь и питание.",
+  "Перегрев резервного реактора на плавучей метеостанции посреди штормового моря.",
+  "Обрушение ледяного моста отрезало научный лагерь от вертолётной площадки.",
+  "Взрыв пыли на старой мельнице-элеваторе — тлеют перекрытия, на исходе кислород.",
+  "Утечка жидкого азота в подземном криохранилище семян — температура падает каждую минуту.",
+  "Сбой шлюзовых ворот орбитального грузового модуля — воздух уходит из отсека.",
+  "Землетрясение перекосило гермодвери горнолыжного тоннеля, внутри застряли люди.",
+  "Кислотный туман с химзавода накрыл прибрежный вокзал — фильтры на пределе.",
+  "Обледенение лопастей ветряной электростанции грозит обрушением башни на жилой модуль.",
+  "Короткое замыкание на речном пароме посреди ледохода — двигатель заглох, судно несёт на мост.",
+  "Прорыв метана в старой соляной шахте — малейшая искра приведёт к взрыву.",
+  "Солнечная вспышка сожгла автоматику автоматического бункера — подача воздуха идёт вручную."
 ];
 
-/* ======================== КОЛОДА СОБЫТИЙ 🚨 ЧП ======================== */
+/* ======================== ЧП-СОБЫТИЯ (1 РАЗ ПОСЛЕ 2-ГО РАУНДА, НА 3–4 РАУНДЫ) ======================== */
 const CHP_EVENTS = [
   {
-    id: "oxygen",
+    id: "pressure_drop",
     title: "Падение давления в шлюзе!",
-    text: "Из-под прокладки люка вырывается ледяной пар — счёт идёт на секунды.",
-    rule: "Блиц-проверка (10с): каждый должен за 10 секунд назвать, как именно его профессия или предмет остановит утечку.",
-    timerSec: 10
+    text: "Из-под прокладки люка вырывается ледяной пар. Протокол переходит в жёсткий режим до самого финала.",
+    r3: "3-й раунд: открывая карту, каждый за 10 секунд объясняет, как именно она спасает от катастрофы (замялся — минус доверие).",
+    r4: "4-й раунд: перед финалом каждый задаёт напарнику ровно 1 прямой вопрос, на который нельзя отвечать уклончиво."
   },
   {
-    id: "blackout",
-    title: "Аварийное отключение света!",
-    text: "Лампы погасли, осталась лишь дрожащая свеча. В темноте кто-то явно нервничает.",
-    rule: "Оба игрока прямо сейчас обязаны открыть по 1 закрытой карте на «Столе» (если лимит 4/4 ещё не исчерпан).",
-    timerSec: 5
+    id: "blackout_candle",
+    title: "Отключение основного света!",
+    text: "Лампы погасли — осталась лишь дрожащая свеча. Связь работает с перебоями.",
+    r3: "3-й раунд: обсуждение идёт в режиме блица — на каждую реплику даётся не больше 15 секунд по таймеру.",
+    r4: "4-й раунд: каждый обязан указать на одну открытую карту напарника, которая кажется самой бесполезной или подозрительной."
   },
   {
-    id: "interrogation",
-    title: "Сбой связи — протокол «Да / Нет»",
-    text: "Интерком шипит и обрывает длинные фразы.",
-    rule: "Следующие 15 секунд задайте друг другу по 2 резких вопроса — отвечать можно ТОЛЬКО «Да» или «Нет».",
-    timerSec: 15
+    id: "intercom_glitch",
+    title: "Сбой интеркома — режим «Да / Нет»!",
+    text: "Динамик хрипит и обрезает длинные оправдания.",
+    r3: "3-й раунд: после открытия карт вы задаёте друг другу по 2 вопроса — отвечать можно ТОЛЬКО «Да» или «Нет».",
+    r4: "4-й раунд: разрешено говорить свободно, но нужно одним предложением назвать, какую роль вы подозреваете у напарника."
   },
   {
-    id: "scan",
-    title: "Ложное срабатывание сканера!",
-    text: "Датчик у двери запищал красным — система засекла странный предмет или аномалию.",
-    rule: "За 5 секунд каждый указывает на одну открытую карту напарника и требует объяснить, зачем она нужна в этой катастрофе.",
-    timerSec: 5
+    id: "scanner_red",
+    title: "Красный сигнал биосканера!",
+    text: "Датчик у двери зафиксировал аномалию — кто-то явно скрывает опасный предмет или намерение.",
+    r3: "3-й раунд: вы обязаны обсудить именно предметы и факты друг друга — профессии в этом раунде не считаются аргументом.",
+    r4: "4-й раунд: каждый вслух называет 1 причину пустить напарника (✋) и 1 причину выгнать его (✊)."
   },
   {
-    id: "freeze",
-    title: "Заслонка примерзает!",
-    text: "Температура в тамбуре резко упала — времени на долгие споры больше нет.",
-    rule: "Блиц-обмен: за 10 секунд сформулируйте одним предложением, почему напарник должен пустить именно вас.",
-    timerSec: 10
+    id: "frost_lock",
+    title: "Заслонка шлюза примерзает!",
+    text: "Мороз сковывает механизм — остаётся меньше двух раундов, чтобы принять решение.",
+    r3: "3-й раунд: запрещено называть катастрофу напрямую — обсуждайте только косвенные признаки и действия.",
+    r4: "4-й раунд: блиц-тест (5с) — назовите 3 слова, точно подходящие к вашей версии катастрофы."
   },
   {
-    id: "alarm_noise",
-    title: "Сирена перегрузки реактора!",
-    text: "Гул перекрывает мысли — одно неверное слово может выдать самозванца.",
-    rule: "Быстрый тест (3с): назовите 3 слова, которые точно относятся к катастрофе снаружи. Кто замялся — под подозрением!",
-    timerSec: 3
-  },
-  {
-    id: "luggage",
+    id: "overload_cargo",
     title: "Перегруз аварийной капсулы!",
-    text: "Шлюз выдержит не всё снаряжение — лишние вещи придётся бросить.",
-    rule: "Назовите по одному предмету (своему или чужому), который вы точно берёте с собой, и один, который оставите за дверью.",
-    timerSec: 10
+    text: "Шлюз не выдержит лишний вес — от части снаряжения придётся отказаться.",
+    r3: "3-й раунд: каждый выбирает 1 открытую карту напарника, которую «берёт в бункер», и объясняет почему.",
+    r4: "4-й раунд: перед жестом каждый честно отвечает на вопрос: «Кто из нас двоих сейчас важнее для выживания?»"
   }
 ];
 
@@ -111,8 +122,8 @@ const ROLES = {
   },
   detective: {
     name: "Детектив", emoji: "🔍", side: "ally", sideLabel: "Мирный",
-    short: "Знает точную катастрофу и вычисляет скрытую роль напарника.",
-    rules: "Побеждает по общим правилам мирных либо если в финале точно назвал роль врага.",
+    short: "Знает точную катастрофу и 2 роли, которых точно нет в этой партии (см. Служебный модуль).",
+    rules: "Знает 2 исключённые роли. Побеждает по общим правилам мирных либо если в финале точно назвал роль врага.",
     prompt: "holding a classic round brass magnifying glass in hand",
     fx: ""
   },
@@ -139,7 +150,7 @@ const ROLES = {
   },
   panicker: {
     name: "Паникёр", emoji: "🔔", side: "neutral", sideLabel: "Особый",
-    short: "Ожидает худшего и готов первым ударить по кнопке 🚨 ЧП.",
+    short: "Ожидает худшего и боится пускать кого-либо в шлюз.",
     rules: "Побеждает, если в финале хотя бы один игрок показал ✊ (шлюз не открылся полностью), кроме случая против Психа.",
     prompt: "holding a small red vintage hand alarm bell with tiny ink ringing lines",
     fx: ""
@@ -168,14 +179,14 @@ const ROLES = {
   marauder: {
     name: "Мародёр", emoji: "💰", side: "enemy", sideLabel: "Враг",
     short: "Знает точную катастрофу. Цель (v5.1) — 2 раза успешно выманить предмет у напарника.",
-    rules: "Нужно 2 раза предложить напарнику взять/передать предмет и получить согласие. Побеждает, если закрыл 2/2 попытки выманивания и переиграл напарника (проник по ✋ или перехватил по ✊).",
+    rules: "Нужно 2 раза предложить напарнику отдать/передать предмет и получить согласие. Побеждает, если закрыл 2/2 попытки выманивания и переиграл напарника (проник по ✋ или перехватил по ✊).",
     prompt: "holding a small tied burlap sack with a few peeking gold coins",
     fx: ""
   },
   saboteur: {
     name: "Диверсант", emoji: "💣", side: "enemy", sideLabel: "Враг",
-    short: "Имеет список из 12 катастроф и стремится сорвать спасение.",
-    rules: "Побеждает, если в финале заблокировал шлюз (✊) против доверчивого напарника (✋) либо угадал реальную катастрофу из 12 вариантов.",
+    short: "Имеет список из 12 возможных катастроф (из 30) и стремится сорвать спасение.",
+    rules: "Побеждает, если в финале заблокировал шлюз (✊) против доверчивого напарника (✋) либо угадал реальную катастрофу.",
     prompt: "holding a small round dark vintage cartoon bomb with a tiny fizzing sparkler fuse",
     fx: ""
   },
@@ -200,7 +211,7 @@ const SCENARIOS = {
   sc1: {
     id: "sc1",
     title: "Сценарий 01: Ледяной дирижабль",
-    truthCatastrophe: CATASTROPHES_12[0],
+    truthCatastrophe: CATASTROPHES_30[0],
     players: {
       boy: {
         role: "android",
@@ -208,7 +219,7 @@ const SCENARIOS = {
         bio: "40 лет • Скелет в свитере с оленями • Слесарь-такелажник. Разбирается в тросах и гидравлике, но в речи проскакивают странные слова.",
         visualEn: "friendly skeleton in a red Nordic reindeer knit sweater, green elf hat, and small tool belt",
         situationType: "variants",
-        variants: [CATASTROPHES_12[2], CATASTROPHES_12[0], CATASTROPHES_12[3], CATASTROPHES_12[4]],
+        variants: [CATASTROPHES_30[2], CATASTROPHES_30[0], CATASTROPHES_30[3], CATASTROPHES_30[4]],
         secretWords: ["маятник", "фарфор", "компас", "корица", "бархат"],
         cards: [
           { type: "Профессия", title: "Такелажник и специалист по стропам", desc: "Умеет работать с натяжением канатов, сбросом балласта и страховочными обвязками." },
@@ -224,7 +235,7 @@ const SCENARIOS = {
         bio: "26 лет • Рыжая лисичка на двух ногах в тёплом пальто • Монтажник-высотник. Обаятельно выспрашивает чужие вещи.",
         visualEn: "cute anthropomorphic red fox standing on two legs wearing a warm beige winter coat and striped knitted scarf",
         situationType: "exact",
-        exactText: CATASTROPHES_12[0] + " До посадки на хребет 18 минут — нужны прочные крепления, инструмент и герметизация.",
+        exactText: CATASTROPHES_30[0] + " До посадки на хребет 18 минут — нужны прочные крепления, инструмент и герметизация.",
         cards: [
           { type: "Профессия", title: "Монтажник-высотник и альпинист", desc: "Не боится высоты, ветра и качки, уверенно работает со стальными тросами." },
           { type: "Предмет 1", title: "Моток кевларового шнура (30 м)", desc: "Выдержит вес трёх человек и не обледенеет на морозе." },
@@ -238,7 +249,7 @@ const SCENARIOS = {
   sc2: {
     id: "sc2",
     title: "Сценарий 02: Заснеженный маяк",
-    truthCatastrophe: CATASTROPHES_12[1],
+    truthCatastrophe: CATASTROPHES_30[1],
     players: {
       boy: {
         role: "pacifist",
@@ -246,7 +257,7 @@ const SCENARIOS = {
         bio: "38 лет • Пингвин в вязаной шапке и полосатом шарфе • Электромеханик. Верит во взаимовыручку даже в самую лютую метель.",
         visualEn: "cozy anthropomorphic penguin standing on two feet wearing a knit winter beanie, striped scarf, and warm wool overalls",
         situationType: "exact",
-        exactText: CATASTROPHES_12[1] + " Свет нужно зажечь за 15 минут.",
+        exactText: CATASTROPHES_30[1] + " Свет нужно зажечь за 15 минут.",
         suspectRoles: ["Выживший", "Контуженный", "Пранкер", "Сбойный Андроид", "Диверсант", "Псих"],
         cards: [
           { type: "Профессия", title: "Инженер-электрик маяков", desc: "Знает схему старых дизель-генераторов и ручного запуска линзы." },
@@ -262,7 +273,7 @@ const SCENARIOS = {
         bio: "112 лет • Юная на вид вампирша в старинном зимнем пальто • Хранительница журналов маяка. Обожает, когда её выгоняют на мороз.",
         visualEn: "cute little storybook female vampire in a dark fur-trimmed Victorian winter coat and red scarf",
         situationType: "variants",
-        variants: [CATASTROPHES_12[1], CATASTROPHES_12[5], CATASTROPHES_12[6], CATASTROPHES_12[7]],
+        variants: [CATASTROPHES_30[1], CATASTROPHES_30[5], CATASTROPHES_30[6], CATASTROPHES_30[7]],
         psychHint: "Твоя цель — спровоцировать напарника нажать ✊ (Выгнать). Тонко нагоняй жути, путайся в деталях, но не признавайся в роли прямо!",
         cards: [
           { type: "Профессия", title: "Архивариус и картограф", desc: "Знает все потайные ходы башни и расписание судов." },
@@ -277,7 +288,8 @@ const SCENARIOS = {
 };
 
 /* ======================== СОСТОЯНИЕ ======================== */
-const savedKey = localStorage.getItem("sh9_gkey") || "";
+const savedGKey = localStorage.getItem("sh9_gkey") || "";
+const savedHfKey = localStorage.getItem("sh9_hfkey") || "";
 const state = {
   mode: null,
   roomCode: null,
@@ -292,8 +304,9 @@ const state = {
   lastBeepSec: -1,
   timerRaf: null,
   settings: {
-    engine: localStorage.getItem("sh9_engine") || (savedKey ? "gemini" : "pollinations"),
-    geminiKey: savedKey
+    engine: localStorage.getItem("sh9_engine") || (savedHfKey ? "huggingface" : savedGKey ? "gemini" : "pollinations"),
+    geminiKey: savedGKey,
+    hfKey: savedHfKey
   },
   localNotes: JSON.parse(localStorage.getItem("sh9_notes") || "{}")
 };
@@ -328,6 +341,44 @@ function escapeHtml(str) {
     .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
 
+function stableHash(str) {
+  let h = 2166136261;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return Math.abs(h);
+}
+
+function getDetectiveExcludedRoles(me, partner, data) {
+  if (Array.isArray(me.excludedRoles) && me.excludedRoles.length >= 2) {
+    return me.excludedRoles.slice(0, 2);
+  }
+  const pool = Object.entries(ROLES)
+    .filter(([k]) => k !== me.role && k !== partner.role)
+    .map(([, r]) => `${r.emoji} ${r.name}`);
+  const seed = stableHash(`${state.roomCode || "demo"}_${data.scenario?.id || "sc"}_det`);
+  const i1 = seed % pool.length;
+  const i2 = (seed + 5 + (seed % 3)) % pool.length;
+  return [pool[i1], pool[i2 === i1 ? (i1 + 1) % pool.length : i2]];
+}
+
+function getSaboteurVariants(me, data) {
+  if (Array.isArray(me.variants) && me.variants.length) return me.variants;
+  const truth = data.scenario?.truthCatastrophe || CATASTROPHES_30[0];
+  const others = CATASTROPHES_30.filter((c) => c !== truth);
+  const seed = stableHash(`${state.roomCode || "demo"}_${data.scenario?.id || "sc"}_sab`);
+  const picked = [truth];
+  let idx = seed % others.length;
+  while (picked.length < 12 && picked.length <= others.length) {
+    const item = others[idx % others.length];
+    if (!picked.includes(item)) picked.push(item);
+    idx += 7;
+  }
+  // Детерминированно перемешиваем, чтобы истина не была всегда первой
+  return picked.sort((a, b) => stableHash(a + seed) - stableHash(b + seed));
+}
+
 function makeRoomCode() {
   return String(Math.floor(1000 + Math.random() * 9000));
 }
@@ -337,7 +388,7 @@ function createInitialRoomPayload(scenario) {
     createdAt: Date.now(),
     scenario: scenario,
     round: 1,
-    chpEvent: { active: false, id: null, title: "", text: "", rule: "", timerSec: 10 },
+    chpEvent: { active: false, locked: false, id: null, title: "", text: "", r3: "", r4: "" },
     timer: { duration: 15, running: false, endAt: 0, pausedLeft: 15 },
     cards: {
       boy: scenario.players.boy.cards.map(() => false),
@@ -390,6 +441,43 @@ function renderThemeModal() {
       showToast("Стиль обновлён");
     });
   });
+}
+
+/* ======================== ДИНАМИЧЕСКОЕ ОБНОВЛЕНИЕ ОКНА ⚙️ ИИ ======================== */
+function upgradeSettingsModalUI() {
+  const sheet = $("modal-settings")?.querySelector(".modal-sheet");
+  if (!sheet) return;
+  sheet.innerHTML = `
+    <div class="modal-head">
+      <h2 style="font-size:26px;">⚙️ Генератор портретов</h2>
+      <button class="btn btn-icon" data-close="modal-settings">✕</button>
+    </div>
+    <div class="card-soft" style="font-size:12.5px;line-height:1.45;">
+      <b>Выбери движок без пчёлки:</b><br/>
+      • <b>Hugging Face (рекомендуем, бесплатно без карты):</b> зайди на <b>huggingface.co/settings/tokens</b> → <i>Create new token</i> (тип <b>Read</b> + галочка <i>Make calls to Inference Providers</i>) → вставь <code>hf_...</code>.<br/>
+      • <b>Gemini API:</b> ключ с <b>aistudio.google.com/apikey</b> (внимание: на бесплатных аккаунтах без биллинга Google иногда ставит квоту картинок 0).
+    </div>
+    <div>
+      <label class="kicker" for="select-gen-engine">Движок рисования</label>
+      <select id="select-gen-engine" style="margin-top:5px;">
+        <option value="gemini">Gemini API / Imagen (автопоиск моделей)</option>
+        <option value="huggingface">Hugging Face — FLUX.1-schnell (бесплатно, без карты)</option>
+        <option value="pollinations">Pollinations — запасной (лимит 1 арт / 45с)</option>
+      </select>
+    </div>
+    <div>
+      <label class="kicker" for="input-gemini-key">Ключ Gemini API (AIza...)</label>
+      <input id="input-gemini-key" type="password" placeholder="AIza..." style="margin-top:5px;" />
+    </div>
+    <div>
+      <label class="kicker" for="input-hf-key">Токен Hugging Face (hf_...)</label>
+      <input id="input-hf-key" type="password" placeholder="hf_..." style="margin-top:5px;" />
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn btn-primary" style="flex:1;" id="btn-save-settings">Сохранить</button>
+      <button class="btn btn-ghost" id="btn-clear-cache">Очистить кэш</button>
+    </div>
+  `;
 }
 
 /* ======================== ЗВУК ======================== */
@@ -508,22 +596,28 @@ function resetTimer() {
   updateRoomField("timer", { duration: dur, running: false, endAt: 0, pausedLeft: dur });
 }
 
-/* ======================== ЧП-СОБЫТИЯ (В ВКЛАДКЕ ШЛЮЗ) ======================== */
-function triggerChpEvent() {
-  const curId = state.roomData?.chpEvent?.id;
-  const pool = CHP_EVENTS.filter((e) => e.id !== curId);
-  const picked = pool[Math.floor(Math.random() * pool.length)] || CHP_EVENTS[0];
-  updateRoomField("chpEvent", { active: true, ...picked, triggeredAt: Date.now() });
+/* ======================== ЧП: СТРОГО 1 РАЗ ПОСЛЕ 2-ГО РАУНДА ======================== */
+function triggerChpOnce() {
+  const data = state.roomData;
+  if (!data) return;
+  if (data.chpEvent?.active) {
+    showToast("ЧП уже активировано на 3–4 раунды");
+    return;
+  }
+  const r = Number(data.round || 1);
+  if (r < 2) {
+    showToast("Кнопка ЧП откроется после 2-го раунда");
+    return;
+  }
+  const picked = CHP_EVENTS[Math.floor(Math.random() * CHP_EVENTS.length)];
+  updateRoomField("chpEvent", { active: true, locked: true, ...picked, triggeredAt: Date.now() });
+  if (r < 3) updateRoomField("round", 3);
   playTone(240, 0.22, 0.16);
   setTimeout(() => playTone(190, 0.25, 0.16), 240);
+  showToast("🚨 ЧП запущено на 3-й и 4-й раунд!");
 }
 
-function clearChpEvent() {
-  updateRoomField("chpEvent", { active: false, id: null, title: "", text: "", rule: "", timerSec: 10 });
-  showToast("Тревога ЧП снята");
-}
-
-/* ======================== ИИ-ПОРТРЕТЫ (ТОЧНЫЙ СТИЛЬ ОТКРЫТКИ) ======================== */
+/* ======================== ИИ-ПОРТРЕТЫ ======================== */
 function buildPortraitPrompt(bioText, roleKey) {
   const role = ROLES[roleKey] || ROLES.survivor;
   return [
@@ -542,18 +636,48 @@ function clearImageCache() {
   Object.keys(localStorage).filter((k) => k.startsWith("sh9_img_")).forEach((k) => localStorage.removeItem(k));
 }
 
+function safeCacheImage(key, value) {
+  try {
+    localStorage.setItem(key, value);
+  } catch (e) {
+    clearImageCache();
+    try { localStorage.setItem(key, value); } catch (e2) {}
+  }
+}
+
 function getCacheKey(engine, prompt, seed) {
-  return "sh9_img_" + engine + "_" + btoa(unescape(encodeURIComponent(prompt.slice(0, 60) + "_" + seed))).slice(0, 26);
+  return "sh9_img_" + engine + "_" + stableHash(prompt + "_" + seed);
 }
 
 async function callGeminiImageApi(apiKey, prompt) {
-  const models = [
-    "gemini-2.5-flash-image",
-    "gemini-2.0-flash-preview-image-generation",
-    "gemini-2.0-flash-exp-image-generation"
-  ];
-  let lastErr = "Неизвестная ошибка";
-  for (const model of models) {
+  // 1. Автопоиск реально доступных моделей для этого ключа через ListModels
+  const genModels = [];
+  const imagenModels = [];
+  try {
+    const listRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`);
+    const listData = await listRes.json().catch(() => ({}));
+    if (listRes.ok && Array.isArray(listData.models)) {
+      for (const m of listData.models) {
+        const shortName = String(m.name || "").replace(/^models\//, "");
+        const methods = m.supportedGenerationMethods || [];
+        if (/image/i.test(shortName) && methods.includes("generateContent")) {
+          genModels.push(shortName);
+        } else if (/^imagen/i.test(shortName) && methods.includes("predict")) {
+          imagenModels.push(shortName);
+        }
+      }
+    }
+  } catch (e) {}
+
+  const fallbackGen = ["gemini-2.5-flash-image", "gemini-2.5-flash-image-preview", "gemini-3.1-flash-image-preview"];
+  const fallbackImagen = ["imagen-4.0-fast-generate-001", "imagen-4.0-generate-001", "imagen-3.0-generate-002"];
+  const tryGen = [...new Set([...genModels, ...fallbackGen])];
+  const tryImagen = [...new Set([...imagenModels, ...fallbackImagen])];
+
+  const errors = [];
+
+  // 2. Пробуем Gemini native image generation (:generateContent)
+  for (const model of tryGen) {
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
     try {
       const res = await fetch(url, {
@@ -566,7 +690,7 @@ async function callGeminiImageApi(apiKey, prompt) {
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        lastErr = data?.error?.message || `HTTP ${res.status}`;
+        errors.push(`${model}: ${data?.error?.message || "HTTP " + res.status}`);
         continue;
       }
       const parts = data?.candidates?.[0]?.content?.parts || [];
@@ -574,12 +698,69 @@ async function callGeminiImageApi(apiKey, prompt) {
       if (imgPart) {
         return `data:${imgPart.inlineData.mimeType || "image/png"};base64,${imgPart.inlineData.data}`;
       }
-      lastErr = "Модель вернула текст без картинки";
+      errors.push(`${model}: вернул ответ без картинки`);
     } catch (e) {
-      lastErr = e.message || "Сбой сети (проверь VPN)";
+      errors.push(`${model}: ${e.message}`);
     }
   }
-  throw new Error(lastErr);
+
+  // 3. Пробуем Imagen (:predict)
+  for (const model of tryImagen) {
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:predict?key=${encodeURIComponent(apiKey)}`;
+    try {
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          instances: [{ prompt }],
+          parameters: { sampleCount: 1, aspectRatio: "4:3" }
+        })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        errors.push(`${model}: ${data?.error?.message || "HTTP " + res.status}`);
+        continue;
+      }
+      const b64 = data?.predictions?.[0]?.bytesBase64Encoded;
+      if (b64) return `data:image/png;base64,${b64}`;
+    } catch (e) {
+      errors.push(`${model}: ${e.message}`);
+    }
+  }
+
+  const joined = errors.join(" | ");
+  if (/limit:\s*0|quota|billed|billing|RESOURCE_EXHAUSTED/i.test(joined)) {
+    throw new Error("На бесплатном ключе Google AI Studio без карты квота картинок = 0. Открой ⚙️ ИИ и переключись на бесплатный Hugging Face (FLUX.1-schnell)!");
+  }
+  throw new Error(errors[0] || "Не удалось подключиться к Gemini API (проверь ключ и VPN)");
+}
+
+async function callHuggingFaceImageApi(token, prompt, seed) {
+  const url = "https://router.huggingface.co/hf-inference/models/black-forest-labs/FLUX.1-schnell";
+  const res = await fetch(url, {
+    method: "POST",
+    headers: {
+      "Authorization": `Bearer ${token}`,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      inputs: prompt,
+      parameters: { width: 768, height: 576, seed: Number(seed) || 42 }
+    })
+  });
+  if (!res.ok) {
+    const errTxt = await res.text().catch(() => "");
+    if (res.status === 503) throw new Error("Модель FLUX просыпается — нажми «Перерисовать» через 5 секунд");
+    if (res.status === 401 || res.status === 403) throw new Error("Неверный токен или не включена галочка «Make calls to Inference Providers»");
+    throw new Error(`Hugging Face HTTP ${res.status}: ${errTxt.slice(0, 110)}`);
+  }
+  const blob = await res.blob();
+  return await new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onloadend = () => resolve(reader.result);
+    reader.onerror = () => reject(new Error("Ошибка чтения изображения"));
+    reader.readAsDataURL(blob);
+  });
 }
 
 async function generatePortraitImage(prompt, seed, imgEl, loaderEl, loaderTextEl) {
@@ -599,30 +780,43 @@ async function generatePortraitImage(prompt, seed, imgEl, loaderEl, loaderTextEl
   if (engine === "gemini") {
     const apiKey = state.settings.geminiKey.trim();
     if (!apiKey) {
-      if (loaderTextEl) {
-        loaderTextEl.innerHTML = `Вставь бесплатный ключ Gemini в <b>⚙️ ИИ</b> (в лобби), чтобы рисовать 1-в-1 как в превью!`;
-      }
+      if (loaderTextEl) loaderTextEl.innerHTML = `Вставь ключ в <b>⚙️ ИИ</b> (в лобби) или выбери бесплатный Hugging Face.`;
       return;
     }
-    if (loaderTextEl) loaderTextEl.textContent = "Gemini рисует акварельную открытку лайнером…";
+    if (loaderTextEl) loaderTextEl.textContent = "Gemini ищет модель и рисует акварельную открытку…";
     try {
       const dataUrl = await callGeminiImageApi(apiKey, prompt);
       imgEl.src = dataUrl;
       imgEl.classList.remove("hidden");
       loaderEl.classList.add("hidden");
-      try { localStorage.setItem(cacheKey, dataUrl); } catch (e) {}
+      safeCacheImage(cacheKey, dataUrl);
     } catch (err) {
-      if (loaderTextEl) {
-        loaderTextEl.innerHTML = `Не вышло нарисовать через Gemini:<br/><small>${escapeHtml(err.message)}</small><br/><small>Проверь ключ в ⚙️ ИИ или VPN.</small>`;
-      }
+      if (loaderTextEl) loaderTextEl.innerHTML = `<b>Не вышло через Gemini:</b><br/><small>${escapeHtml(err.message)}</small>`;
     }
     return;
   }
 
-  // Запасной бесплатный Pollinations (без кэша, чтобы не запомнить пчёлку с лимитом)
-  if (loaderTextEl) {
-    loaderTextEl.innerHTML = `Рисуем через бесплатный Flux…<br/><small>Для стиля 1-в-1 как в превью и без лимита 45с вставь ключ Gemini в ⚙️ ИИ.</small>`;
+  if (engine === "huggingface") {
+    const token = state.settings.hfKey.trim();
+    if (!token) {
+      if (loaderTextEl) loaderTextEl.innerHTML = `Вставь бесплатный токен <code>hf_...</code> в <b>⚙️ ИИ</b> (в лобби).`;
+      return;
+    }
+    if (loaderTextEl) loaderTextEl.textContent = "FLUX рисует акварельную открытку лайнером…";
+    try {
+      const dataUrl = await callHuggingFaceImageApi(token, prompt, seed);
+      imgEl.src = dataUrl;
+      imgEl.classList.remove("hidden");
+      loaderEl.classList.add("hidden");
+      safeCacheImage(cacheKey, dataUrl);
+    } catch (err) {
+      if (loaderTextEl) loaderTextEl.innerHTML = `<b>Ошибка Hugging Face:</b><br/><small>${escapeHtml(err.message)}</small>`;
+    }
+    return;
   }
+
+  // Запасной Pollinations
+  if (loaderTextEl) loaderTextEl.innerHTML = `Рисуем через запасной Pollinations…<br/><small>Без лимита 45с — переключись на Hugging Face в ⚙️ ИИ.</small>`;
   const fluxUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?width=768&height=576&nologo=true&model=flux&seed=${seed}`;
   const preload = new Image();
   preload.onload = () => {
@@ -631,7 +825,7 @@ async function generatePortraitImage(prompt, seed, imgEl, loaderEl, loaderTextEl
     loaderEl.classList.add("hidden");
   };
   preload.onerror = () => {
-    if (loaderTextEl) loaderTextEl.textContent = "Сервер Flux не ответил. Нажми «Перерисовать» через 45с или подключи Gemini в ⚙️ ИИ.";
+    if (loaderTextEl) loaderTextEl.textContent = "Сервер Pollinations не ответил. Попробуй позже или подключи Hugging Face в ⚙️ ИИ.";
   };
   preload.src = fluxUrl;
 }
@@ -653,6 +847,26 @@ function syncDossierPortrait(force = false) {
   generatePortraitImage(prompt, seed, $("portrait-img"), $("portrait-loader"), $("portrait-loader-text"));
 }
 
+/* ======================== РЕНДЕР БАННЕРА ЧП (БЕЗ ДУБЛЯ НА ВКЛАДКЕ ШЛЮЗ) ======================== */
+function updateChpBannerVisibility() {
+  const banner = $("chp-banner");
+  const chp = state.roomData?.chpEvent;
+  if (!chp || !chp.active || state.activeTab === "airlock") {
+    banner.classList.add("hidden");
+    return;
+  }
+  banner.classList.remove("hidden");
+  banner.innerHTML = `
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;">
+      <span class="kicker" style="color:var(--danger);">🚨 ЧП НА 3–4 РАУНДЫ</span>
+      <span class="kicker">АКТИВНО ДО ФИНАЛА</span>
+    </div>
+    <div style="font-weight:800;font-size:15.5px;color:var(--danger);">${escapeHtml(chp.title)}</div>
+    <div style="font-size:13px;margin:4px 0;"><b>• </b>${escapeHtml(chp.r3)}</div>
+    <div style="font-size:13px;"><b>• </b>${escapeHtml(chp.r4)}</div>
+  `;
+}
+
 /* ======================== РЕНДЕР ИГРЫ ======================== */
 function renderGame() {
   if (!state.roomData) return;
@@ -670,30 +884,7 @@ function renderGame() {
 
   const chp = data.chpEvent || { active: false };
   document.body.classList.toggle("chp-active", !!chp.active);
-
-  // Синхронный баннер активного ЧП (виден на любой вкладке)
-  const banner = $("chp-banner");
-  if (chp.active) {
-    banner.classList.remove("hidden");
-    banner.innerHTML = `
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;">
-        <span class="kicker" style="color:var(--danger);">🚨 ЧРЕЗВЫЧАЙНОЕ ПРОИСШЕСТВИЕ</span>
-        <button class="btn btn-sm btn-ghost" id="banner-clear-chp">✅ Снять</button>
-      </div>
-      <div style="font-weight:800;font-size:16px;color:var(--danger);">${escapeHtml(chp.title)}</div>
-      <div style="font-size:13.5px;margin:3px 0 6px;">${escapeHtml(chp.text)}</div>
-      <div class="card-soft" style="font-size:13px;"><b>Условие ЧП:</b> ${escapeHtml(chp.rule)}</div>
-      <div style="display:flex;gap:8px;margin-top:8px;">
-        <button class="btn btn-sm btn-danger" id="banner-chp-timer">⏱️ Старт ${chp.timerSec || 10}с</button>
-        <button class="btn btn-sm" id="banner-chp-next">🎲 Другое ЧП</button>
-      </div>
-    `;
-    $("banner-clear-chp").addEventListener("click", clearChpEvent);
-    $("banner-chp-timer").addEventListener("click", () => setTimerPreset(chp.timerSec || 10));
-    $("banner-chp-next").addEventListener("click", triggerChpEvent);
-  } else {
-    banner.classList.add("hidden");
-  }
+  updateChpBannerVisibility();
 
   document.querySelectorAll(".t-preset").forEach((b) => {
     b.classList.toggle("active", Number(b.dataset.sec) === Number(data.timer?.duration));
@@ -715,9 +906,8 @@ function renderGame() {
 
   syncDossierPortrait(false);
 
-  // Катастрофа (для Диверсанта — 12 вариантов, для Андроида/Контуженного — 4 варианта, для остальных — точная)
   const listVariants = me.role === "saboteur"
-    ? (Array.isArray(me.variants) && me.variants.length ? me.variants : CATASTROPHES_12)
+    ? getSaboteurVariants(me, data)
     : (me.situationType === "variants" && Array.isArray(me.variants) ? me.variants : null);
 
   if (listVariants) {
@@ -742,7 +932,7 @@ function renderGame() {
     $("dossier-situation-body").innerHTML = `<div style="font-size:14.5px;font-weight:600;">${escapeHtml(me.exactText || data.scenario.truthCatastrophe)}</div>`;
   }
 
-  renderDossierModule(me, notes);
+  renderDossierModule(me, partner, notes, data);
   renderBaseCatastrophes(notes);
 
   // ---- СТОЛ ----
@@ -802,9 +992,21 @@ function renderGame() {
   renderAirlock(data, me, partner, notes);
 }
 
-function renderDossierModule(me, notes) {
+function renderDossierModule(me, partner, notes, data) {
   const box = $("dossier-module-body");
-  if (me.role === "android" && Array.isArray(me.secretWords)) {
+  if (me.role === "detective") {
+    const excluded = getDetectiveExcludedRoles(me, partner, data);
+    box.innerHTML = `
+      <div style="font-weight:800;margin-bottom:4px;">🔍 Улика Детектива</div>
+      <div style="font-size:12.5px;color:var(--muted);margin-bottom:8px;">Этих <b>2 ролей точно нет</b> у напарника в этой партии:</div>
+      <div class="chip-grid" style="margin-bottom:10px;">
+        ${excluded.map((r) => `<span class="check-chip done" style="cursor:default;">❌ ${escapeHtml(r)}</span>`).join("")}
+      </div>
+      <textarea id="module-free-note" placeholder="Твои подозрения по роли напарника…">${escapeHtml(notes.text || "")}</textarea>
+    `;
+    const ta = $("module-free-note");
+    if (ta) ta.addEventListener("input", () => { notes.text = ta.value; saveLocalNotes(); });
+  } else if (me.role === "android" && Array.isArray(me.secretWords)) {
     const done = me.secretWords.filter((_, i) => notes.words[i]).length;
     box.innerHTML = `
       <div class="section-head"><b>5 секретных слов</b><span class="kicker">${done}/${me.secretWords.length}</span></div>
@@ -870,7 +1072,7 @@ function renderDossierModule(me, notes) {
 
 function renderBaseCatastrophes(notes) {
   const listEl = $("base-catastrophes-list");
-  listEl.innerHTML = CATASTROPHES_12.map((c, idx) => {
+  listEl.innerHTML = CATASTROPHES_30.map((c, idx) => {
     const mark = notes.baseCats[idx] || 0;
     const cls = mark === 1 ? "mark-no" : mark === 2 ? "mark-star" : "";
     const icon = mark === 1 ? "❌" : mark === 2 ? "⭐" : `${idx + 1}.`;
@@ -887,32 +1089,40 @@ function renderBaseCatastrophes(notes) {
 }
 
 function renderAirlock(data, me, partner, notes) {
-  // Блок 🚨 ЧП внутри 4-й вкладки («Шлюз»)
   const chp = data.chpEvent || { active: false };
   const chpBox = $("airlock-chp-box");
+  const curRound = Number(data.round || 1);
+
   if (chp.active) {
     chpBox.innerHTML = `
-      <div class="kicker" style="color:var(--danger);">🚨 Активное ЧП-событие</div>
-      <h2 style="font-size:26px;color:var(--danger);margin-top:2px;">${escapeHtml(chp.title)}</h2>
-      <p style="margin:4px 0 8px;font-size:13.5px;">${escapeHtml(chp.text)}</p>
-      <div class="card-soft" style="font-size:13px;margin-bottom:10px;"><b>Задача:</b> ${escapeHtml(chp.rule)}</div>
-      <div style="display:flex;gap:8px;">
-        <button class="btn btn-danger" style="flex:1;" id="btn-airlock-next-chp">🎲 Следующее ЧП</button>
-        <button class="btn btn-ghost" id="btn-airlock-clear-chp">✅ Снять ЧП</button>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+        <span class="kicker" style="color:var(--danger);">🚨 ЧП АКТИВИРОВАНО</span>
+        <span class="kicker">НА 3–4 РАУНДЫ</span>
       </div>
+      <h2 style="font-size:26px;color:var(--danger);margin-top:4px;">${escapeHtml(chp.title)}</h2>
+      <p style="margin:4px 0 8px;font-size:13.5px;">${escapeHtml(chp.text)}</p>
+      <div class="card-soft" style="font-size:13px;margin-bottom:6px;"><b>⚡ </b>${escapeHtml(chp.r3)}</div>
+      <div class="card-soft" style="font-size:13px;"><b>⚡ </b>${escapeHtml(chp.r4)}</div>
     `;
-    $("btn-airlock-next-chp").addEventListener("click", triggerChpEvent);
-    $("btn-airlock-clear-chp").addEventListener("click", clearChpEvent);
-  } else {
+  } else if (curRound < 2) {
     chpBox.innerHTML = `
-      <div class="kicker">Аварийный протокол</div>
+      <div class="kicker">Аварийный протокол • 1 раз за партию</div>
       <h2 style="font-size:26px;margin-top:2px;">🚨 Кнопка ЧП</h2>
       <p style="margin:4px 0 10px;font-size:13.5px;color:var(--muted);">
-        Запускает внезапное аварийное событие одновременно на обоих телефонах — для встряски и проверки напарника.
+        Запускается <b>после 2-го раунда</b> и задаёт особые условия на 3-й и 4-й раунды. Сейчас идёт Раунд 1.
       </p>
-      <button class="btn btn-danger btn-block" id="btn-airlock-start-chp">🚨 Вызвать событие ЧП</button>
+      <button class="btn btn-block" disabled>🔒 Откроется после 2-го раунда</button>
     `;
-    $("btn-airlock-start-chp").addEventListener("click", triggerChpEvent);
+  } else {
+    chpBox.innerHTML = `
+      <div class="kicker">Аварийный протокол • 1 раз за партию</div>
+      <h2 style="font-size:26px;margin-top:2px;">🚨 Кнопка ЧП</h2>
+      <p style="margin:4px 0 10px;font-size:13.5px;color:var(--muted);">
+        2-й раунд пройден! Нажми один раз, чтобы выдать общие аварийные условия на 3-й и 4-й раунды.
+      </p>
+      <button class="btn btn-danger btn-block" id="btn-airlock-start-chp">🚨 Запустить ЧП на 3–4 раунды</button>
+    `;
+    $("btn-airlock-start-chp").addEventListener("click", triggerChpOnce);
   }
 
   const aBoy = data.airlock?.boy || { locked: false };
@@ -1047,12 +1257,15 @@ function evaluateVerdict(data) {
 
 /* ======================== БАЗА ПРАВИЛ ======================== */
 function renderBaseStatic() {
+  const catHead = $("base-catastrophes-list")?.previousElementSibling?.querySelector(".kicker");
+  if (catHead) catHead.textContent = `Список катастроф (${CATASTROPHES_30.length})`;
+
   $("base-rules-box").innerHTML = `
     <div class="kicker">Краткая памятка • Шлюз №9 (v5.1)</div>
     <h2 style="font-size:26px;margin:2px 0 6px;">Как проходит партия</h2>
     <ul style="margin:0;padding-left:18px;font-size:13.5px;display:flex;flex-direction:column;gap:5px;">
       <li><b>4 раунда:</b> открывайте по 1 карте за раунд (максимум 4 из 5), обсуждайте катастрофу и проверяйте напарника.</li>
-      <li><b>🚨 События ЧП:</b> кнопка на вкладке «Шлюз» синхронно запускает внезапную аварию с быстрой задачей для обоих игроков.</li>
+      <li><b>🚨 ЧП (1 раз за игру):</b> кнопка в «Шлюзе» открывается после 2-го раунда и выдаёт особые условия на 3-й и 4-й раунды.</li>
       <li><b>👁️ Гермозатвор:</b> накрывает экран сургучной печатью — одинаково для всех 13 ролей.</li>
       <li><b>Финал (✋ / ✊):</b> тайный выбор на вкладке «Шлюз». При двух врагах действует <b>«Враг врагу волк»</b>, а <b>Псих</b> побеждает против любой роли, показавшей ✊.</li>
     </ul>
@@ -1168,6 +1381,7 @@ function switchTab(tabId) {
   state.activeTab = tabId;
   ["dossier", "table", "base", "airlock"].forEach((t) => $("tab-" + t).classList.toggle("hidden", t !== tabId));
   document.querySelectorAll(".nav-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === tabId));
+  updateChpBannerVisibility();
 }
 
 function initWorkshop() {
@@ -1272,20 +1486,27 @@ function bindEvents() {
   $("btn-open-settings").addEventListener("click", () => {
     $("select-gen-engine").value = state.settings.engine;
     $("input-gemini-key").value = state.settings.geminiKey;
+    $("input-hf-key").value = state.settings.hfKey;
     openModal("modal-settings");
   });
 
-  document.querySelectorAll("[data-close]").forEach((btn) => btn.addEventListener("click", () => $(btn.dataset.close).classList.add("hidden")));
+  document.addEventListener("click", (e) => {
+    const closeBtn = e.target.closest("[data-close]");
+    if (closeBtn) $(closeBtn.dataset.close)?.classList.add("hidden");
+  });
   document.querySelectorAll(".modal-backdrop").forEach((bg) => bg.addEventListener("click", (e) => { if (e.target === bg) bg.classList.add("hidden"); }));
 
   $("btn-save-settings").addEventListener("click", () => {
     const newEngine = $("select-gen-engine").value;
-    const newKey = $("input-gemini-key").value.trim();
+    const newGKey = $("input-gemini-key").value.trim();
+    const newHfKey = $("input-hf-key").value.trim();
     if (newEngine !== state.settings.engine) clearImageCache();
     state.settings.engine = newEngine;
-    state.settings.geminiKey = newKey;
+    state.settings.geminiKey = newGKey;
+    state.settings.hfKey = newHfKey;
     localStorage.setItem("sh9_engine", newEngine);
-    localStorage.setItem("sh9_gkey", newKey);
+    localStorage.setItem("sh9_gkey", newGKey);
+    localStorage.setItem("sh9_hfkey", newHfKey);
     $("modal-settings").classList.add("hidden");
     showToast("Настройки ИИ сохранены!");
     if (state.roomData) syncDossierPortrait(true);
@@ -1298,6 +1519,7 @@ function bindEvents() {
 
 document.addEventListener("DOMContentLoaded", () => {
   initSnow();
+  upgradeSettingsModalUI();
   applyTheme(localStorage.getItem("sh9_theme") || "postcard");
   renderBaseStatic();
   initWorkshop();
